@@ -1,37 +1,51 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Login - Lost &amp; Found</title>
+  <title>Login - LOST&amp;FOUND</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}" />
 </head>
 <body>
-  <h1>Login</h1>
+  <nav class="navbar">
+    <a href="/" class="brand">LOST<span>&amp;</span>FOUND</a>
+    <div class="nav-links">
+      <a href="{{ url_for('auth.login') }}" class="active">Login</a>
+      <a href="{{ url_for('auth.register') }}">Register</a>
+    </div>
+  </nav>
 
-  {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-      <ul>
-        {% for category, message in messages %}
-          <li><strong>{{ category }}:</strong> {{ message }}</li>
-        {% endfor %}
-      </ul>
-    {% endif %}
-  {% endwith %}
+  <main class="main-container">
+    <div class="auth-card">
+      <h1>Login</h1>
+      <p class="subtitle">Sign in to report or track your missing belongings.</p>
 
-  <form method="POST" action="{{ url_for('auth.login') }}">
-    <div>
-      <label for="email">Email</label><br />
-      <input type="email" id="email" name="email" required />
-    </div><br />
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
 
-    <div>
-      <label for="password">Password</label><br />
-      <input type="password" id="password" name="password" required />
-    </div><br />
+      <form method="POST" action="{{ url_for('auth.login') }}">
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" placeholder="Enter your email" required />
+        </div>
 
-    <button type="submit">Masuk</button>
-  </form>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" placeholder="Enter your password" required />
+        </div>
 
-  <p>Belum punya akun? <a href="{{ url_for('auth.register') }}">Daftar di sini</a></p>
+        <button type="submit" class="btn-submit">Login</button>
+      </form>
+
+      <p class="auth-footer">
+        Don't have an account? <a href="{{ url_for('auth.register') }}">Register here</a>
+      </p>
+    </div>
+  </main>
 </body>
 </html>
