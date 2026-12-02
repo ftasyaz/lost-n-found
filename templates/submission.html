@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submission - Lost & Found</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<nav class="navbar">
+    <h2>LOST<span>&</span>FOUND</h2>
+
+    <div>
+        <a href="/lost">Lost Items</a>
+        <a href="/submission" class="active">Submission</a>
+    </div>
+</nav>
+
+<div class="form-container">
+
+    <h1>Report Lost Item</h1>
+    <p class="subtitle">
+        Help us find your missing belongings.
+    </p>
+
+    <form action="/submission" method="POST"
+          enctype="multipart/form-data">
+
+        <label>Item Name</label>
+        <input type="text" name="item_name"
+        placeholder="Enter item name" required>
+
+        <label>Category</label>
+        <select name="category" required>
+            <option value="">Choose category</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Accessories">Accessories</option>
+            <option value="Documents">Documents</option>
+            <option value="Clothing">Clothing</option>
+            <option value="Others">Others</option>
+        </select>
+
+        <label>Last Seen Location</label>
+        <input type="text" name="location"
+        placeholder="Enter location" required>
+
+        <label>Date Lost</label>
+        <input type="date" name="date_lost" required>
+
+        <label>Description</label>
+        <textarea name="description"
+        placeholder="Describe your lost item"
+        required></textarea>
+
+        <label>WhatsApp Number</label>
+        <input type="text" name="contact"
+        placeholder="628123456789" required>
+
+        <label>Upload Item Image</label>
+        <input type="file" name="image"
+        accept=".jpg,.jpeg,.png,.webp">
+
+        <button type="submit" class="submit-btn">
+            Submit Report
+        </button>
+
+    </form>
+
+</div>
+
+</body>
+</html>

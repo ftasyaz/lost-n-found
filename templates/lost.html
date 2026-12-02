@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lost Items - LOST&FOUND</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <h2>LOST<span>&</span>FOUND</h2>
+        <div>
+            <a href="{{ url_for('submission.lost') }}" style="color: white; margin-right: 16px; text-decoration: none;">Lost Items</a>
+            <a href="{{ url_for('submission.submission') }}" style="color: white; text-decoration: none;">Submission</a>
+        </div>
+    </nav>
+
+    <main style="max-width: 900px; margin: 32px auto; padding: 0 16px;">
+        <h1>Lost Items</h1>
+        <p style="margin-bottom: 24px;">Daftar laporan barang hilang yang masuk.</p>
+
+        {% for item in items %}
+            <div style="background: white; border-radius: 8px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); display: flex; gap: 20px; align-items: flex-start;">
+                {% if item['image'] %}
+                    <img src="{{ url_for('static', filename='uploads/' + item['image']) }}" alt="{{ item['item_name'] }}" style="width: 150px; height: 150px; object-fit: cover; border-radius: 6px;">
+                {% endif %}
+                <div>
+                    <h3 style="margin-top: 0;">{{ item['item_name'] }}</h3>
+                    <p><strong>Kategori:</strong> {{ item['category'] }} | <strong>Lokasi:</strong> {{ item['location'] }}</p>
+                    <p><strong>Tanggal Hilang:</strong> {{ item['date_lost'] }}</p>
+                    <p>{{ item['description'] }}</p>
+                    <p><strong>Kontak WhatsApp:</strong> {{ item['contact'] }}</p>
+                </div>
+            </div>
+        {% else %}
+            <p>Belum ada laporan barang hilang. <a href="{{ url_for('submission.submission') }}">Buat laporan sekarang</a>.</p>
+        {% endfor %}
+    </main>
+</body>
+</html>
