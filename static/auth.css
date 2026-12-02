@@ -19,6 +19,7 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  box-shadow: 0 6px 24px rgba(19, 42, 94, .18);
 }
 
 .brand {
@@ -35,8 +36,10 @@ body {
 
 .nav-links {
   display: flex;
-  gap: 28px;
+  gap: 16px;
   align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .nav-links a {
@@ -44,13 +47,17 @@ body {
   text-decoration: none;
   font-size: 0.95rem;
   font-weight: 500;
-  transition: color 0.2s;
+  transition: color 0.2s, transform 0.2s, background 0.2s;
+  padding: 8px 10px;
+  border-radius: 8px;
 }
 
 .nav-links a:hover,
 .nav-links a.active {
   color: #e63946;
 }
+
+.nav-links a:hover { background: rgba(255,255,255,.1); transform: translateY(-2px); }
 
 /* Container & Kartu Form Putih */
 .main-container {
@@ -66,7 +73,11 @@ body {
   padding: 40px 44px;
   border-radius: 12px;
   box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+  border: 1px solid #e6ebf4;
+  animation: auth-enter .45s ease both;
 }
+
+@keyframes auth-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 
 .auth-card h1 {
   color: #132a5e;
@@ -127,11 +138,13 @@ body {
   font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.2s;
+  transition: background-color 0.2s, transform 0.2s, box-shadow 0.2s;
 }
 
 .btn-submit:hover {
   background-color: #a71d2a;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(167,29,42,.2);
 }
 
 /* Pesan Flash */
@@ -184,7 +197,12 @@ body {
   .navbar {
     padding: 16px 20px;
   }
+  .nav-links { gap: 6px; }
   .auth-card {
     padding: 28px 22px;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }

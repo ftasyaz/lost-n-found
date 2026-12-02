@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil - LOST&FOUND</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% include "_navbar.html" %}
+<main class="page-shell">
+    <section class="page-card profile-card">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}<div class="alert alert-{{ category }}">{{ message }}</div>{% endfor %}
+        {% endwith %}
+        <div class="page-heading profile-head">
+            <p class="eyebrow">AKUN SAYA</p>
+            <h1>Profil Pengguna</h1>
+            <p>Informasi akun dan laporan barang yang kamu buat.</p>
+        </div>
+        <section class="profile-meta"><strong>Nama</strong><p>{{ user.name }}</p><strong>Email</strong><p>{{ user.email }}</p></section>
+        <section class="report-list">
+            <h2>Laporan saya ({{ reports|length }})</h2>
+            {% for report in reports %}
+            <article class="report-row">
+                <a href="{{ url_for('submission.lost_detail', item_id=report['id']) if report['report_type'] == 'lost' else url_for('found_bp.detail_barang', item_id=report['id']) }}">
+                    <strong>{{ report['item_name'] }}</strong><br><small>{{ report['category'] }} · {{ report['location'] }}</small>
+                </a>
+                <span class="status-badge">{{ report['status'] }}</span>
+                <a class="edit-link" href="{{ url_for('submission.edit_report', report_type=report['report_type'], item_id=report['id']) }}">Edit</a>
+            </article>
+            {% else %}<p>Kamu belum membuat laporan barang.</p>{% endfor %}
+        </section>
+        <div class="profile-actions">
+            <a class="button-link" href="{{ url_for('submission.submission', report_type='lost') }}">＋ Laporan barang hilang</a>
+            <a class="button-link button-accent" href="{{ url_for('submission.submission', report_type='found') }}">＋ Laporan barang temuan</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

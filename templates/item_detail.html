@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ item['item_name'] }} - Detail Barang</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% include "_navbar.html" %}
+<main class="page-shell">
+    <article class="page-card detail-card">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}<div class="alert alert-{{ category }}">{{ message }}</div>{% endfor %}
+        {% endwith %}
+        <p class="eyebrow">DETAIL LAPORAN · {% if item_type == 'found' %}BARANG TEMUAN{% else %}BARANG HILANG{% endif %}</p>
+        <div class="detail-layout">
+            <div class="detail-image-wrap">
+                {% if item.get('image_url') %}
+                    <img class="detail-photo" src="{{ item['image_url'] }}" alt="Foto {{ item['item_name'] }}">
+                {% elif item.get('image') %}
+                    <img class="detail-photo" src="{{ url_for('static', filename='uploads/' + item['image']) }}" alt="Foto {{ item['item_name'] }}">
+                {% else %}
+                    <div class="photo-placeholder">📦<span>Foto belum tersedia</span></div>
+                {% endif %}
+            </div>
+            <section class="detail-copy">
+                <span class="category">{{ item['category'] }}</span>
+                <h1>{{ item['item_name'] }}</h1>
+                <span class="status-badge {% if item_type == 'found' and item['status'] == 'Sudah dikembalikan' or item_type == 'lost' and item.get('status') == 'Sudah ditemukan' %}status-done{% endif %}">{{ item.get('status', 'Masih dicari' if item_type == 'lost' else 'Menunggu klaim') }}</span>
+                <p><strong>Lokasi:</strong><br>{{ item['location'] }}</p>
+                <p><strong>{% if item_type == 'found' %}Tanggal ditemukan{% else %}Tanggal hilang{% endif %}:</strong><br>{{ item['date_lost'] }}</p>
+                <p><strong>Deskripsi:</strong><br>{{ item['description'] }}</p>
+                {% if item_type == 'found' and item.get('lokasi_penitipan') %}<p><strong>Lokasi penitipan:</strong><br>{{ item['lokasi_penitipan'] }}</p>{% endif %}
+                {% if item.get('contact') %}<a class="button-link button-accent" href="https://wa.me/{{ whatsapp_number }}" target="_blank" rel="noopener">Hubungi {% if item_type == 'found' %}penemu{% else %}pelapor{% endif %} via WhatsApp</a>{% endif %}
+                {% if can_edit %}<a class="button-link" href="{{ url_for('submission.edit_report', report_type=item_type, item_id=item['id']) }}">Edit laporan</a>{% endif %}
+                <a class="button-link button-muted" href="{{ url_for('found_bp.halaman_found') if item_type == 'found' else url_for('submission.lost') }}">Kembali ke daftar</a>
+            </section>
+        </div>
+        {% if item_type == 'found' and claim_open %}
+        <form class="claim-form" method="POST" action="{{ url_for('found_bp.detail_barang', item_id=item['id']) }}">
+            <h2>Ajukan klaim kepemilikan</h2>
+            <label for="nama_pengklaim">Nama lengkap / kontak</label>
+            <input id="nama_pengklaim" type="text" name="nama_pengklaim" maxlength="80" required>
+            <label for="bukti_kepemilikan">Bukti atau ciri khusus barang</label>
+            <textarea id="bukti_kepemilikan" name="bukti_kepemilikan" maxlength="500" required></textarea>
+            <button class="submit-btn" type="submit">Ajukan klaim →</button>
+        </form>
+        {% endif %}
+    </article>
+</main>
+</body>
+</html>

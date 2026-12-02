@@ -1,0 +1,20 @@
+<header class="site-navbar">
+    <div class="site-navbar-inner">
+        <a class="site-brand" href="{{ url_for('home_bp.home') }}" aria-label="LOST&FOUND beranda">
+            <span class="site-brand-mark" aria-hidden="true">📦</span>
+            <span>LOST<span class="site-brand-amp">&amp;</span>FOUND</span>
+        </a>
+        <nav class="site-nav-links" aria-label="Navigasi utama">
+            <a class="site-nav-link{% if request.endpoint in ['found_bp.halaman_found', 'found_bp.detail_barang'] or request.path.startswith('/submission/found') or request.path.startswith('/reports/found/') %} active{% endif %}" href="{{ url_for('found_bp.halaman_found') }}">Found Items</a>
+            <a class="site-nav-link{% if request.endpoint in ['submission.lost', 'submission.lost_detail'] or request.path == '/submission' or request.path.startswith('/reports/lost/') %} active{% endif %}" href="{{ url_for('submission.lost') }}">Lost Items</a>
+            <a class="site-nav-link{% if request.endpoint == 'search_bp.halaman_search' %} active{% endif %}" href="{{ url_for('search_bp.halaman_search') }}">Search</a>
+            {% if session.get('user') %}
+                <a class="site-nav-link{% if request.endpoint == 'auth.profile' %} active{% endif %}" href="{{ url_for('auth.profile') }}">Profil</a>
+                <a class="site-nav-link site-nav-account" href="{{ url_for('auth.logout') }}">Keluar</a>
+            {% else %}
+                <a class="site-nav-link{% if request.endpoint == 'auth.login' %} active{% endif %}" href="{{ url_for('auth.login') }}">Masuk</a>
+                <a class="site-nav-link site-nav-account{% if request.endpoint == 'auth.register' %} active{% endif %}" href="{{ url_for('auth.register') }}">Daftar</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>

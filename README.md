@@ -16,15 +16,15 @@ Proyek ini dikembangkan sebagai bagian dari tugas akhir mata kuliah **Dasar-Dasa
 
 Berikut merupakan fitur-fitur yang dirancang dalam aplikasi Lost & Found:
 
-- **Login & Register** — Memungkinkan pengguna membuat akun dan masuk ke dalam aplikasi.
+- **Login & Register** — Akun disimpan di SQLite, email harus unik, dan password disimpan sebagai hash.
 - **Lost Items** — Menampilkan daftar barang yang dilaporkan hilang.
 - **Found Items** — Menampilkan daftar barang yang ditemukan.
 - **Item Submission** — Memungkinkan pengguna mengirimkan laporan barang hilang maupun barang temuan.
 - **Search & Filtering** — Membantu pengguna mencari barang berdasarkan informasi atau kategori tertentu.
-- **User Profile** — Menampilkan informasi dan aktivitas pengguna.
+- **User Profile** — Menampilkan informasi akun dan laporan barang yang dibuat pengguna.
 - **Item Detail** — Menampilkan informasi lengkap mengenai barang yang dilaporkan.
 - **WhatsApp Contact** — Memudahkan pengguna menghubungi pelapor atau penemu barang.
-- **Claim & Resolve Status** — Memungkinkan status barang diperbarui sesuai perkembangan proses pencarian dan pengembalian.
+- **Claim & Resolve Status** — Klaim barang temuan dan status pengembalian tersimpan di SQLite.
 
 ## Teknologi yang Digunakan
 
@@ -58,6 +58,8 @@ lost-n-found/
 ```
 
 ## Instalasi dan Menjalankan Aplikasi
+
+Data akun, barang hilang, dan barang temuan disimpan di `lost_found.db`. Akun perlu login untuk mengirim laporan; daftar barang dan halaman pencarian dapat dilihat tanpa login. Foto laporan menerima JPG, JPEG, PNG, atau WEBP hingga 5 MB.
 
 ### 1. Clone Repository
 
@@ -101,6 +103,14 @@ pip install -r requirements.txt
 python app.py
 ```
 
+Untuk menjaga sesi login tetap berlaku setelah aplikasi dimulai ulang, atur `SECRET_KEY` dengan nilai acak milikmu sebelum menjalankan aplikasi. Jika tidak diatur, aplikasi membuat kunci sementara saat mulai.
+
+**PowerShell:**
+```powershell
+$env:SECRET_KEY = "ganti-dengan-kunci-acak-yang-panjang"
+python app.py
+```
+
 ### 6. Buka Aplikasi
 
 Buka browser dan kunjungi:
@@ -110,10 +120,10 @@ http://127.0.0.1:5000/
 ```
 
 ## Anggota Kelompok
-1. Fatania Hasya Zulkarnaen (@ftasyaz)
-2. Lulu Al Maknun (@lulualmknn)
-3. Muhammad Naufal Azzamy (@rafixx286)
-4. Regina Ridaila Andhika (@rgnandhika)
+1. Fatania Hasya Zulkarnaen (@ftasyaz) 2606859181
+2. Lulu Al Maknun (@lulualmknn) 2606748553
+3. Muhammad Naufal Azzamy (@rafixx286) 2606806686
+4. Regina Ridaila Andhika (@rgnandhika) 2606806862
 
 
 

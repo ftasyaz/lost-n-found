@@ -1,7 +1,8 @@
 import html
 from flask import Blueprint, request, redirect, url_for
+from found_page import get_found_items
+from submission import get_db
 from template import (
-    DAFTAR_BARANG_FOUND,
     ElemenHTML,
     WARNA_BIRU_TUA,
     WARNA_KARTU,
@@ -18,23 +19,27 @@ search_bp = Blueprint("search_bp", __name__)
 
 
 def cari_barang(kata_kunci: str) -> list[dict]:
-    """Mencari barang berdasarkan nama/kategori, lokasi, penitipan, atau deskripsi."""
+    """Cari barang temuan dan laporan hilang di database."""
     query = kata_kunci.strip().lower()
     if not query:
         return []
 
     hasil = []
-    for item in DAFTAR_BARANG_FOUND:
-        teks_gabungan = " ".join(
-            [
-                item["nama"],
-                item["lokasi_ditemukan"],
-                item["lokasi_penitipan"],
-                item["deskripsi"],
-                item["status"],
-            ]
-        ).lower()
+    for item in get_found_items():
+        teks_gabungan = " ".join(str(item.get(key, "")) for key in
+            ("nama", "category", "lokasi_ditemukan", "lokasi_penitipan", "deskripsi", "status")).lower()
         if query in teks_gabungan:
+            item["kind"] = "found"
+            hasil.append(item)
+
+    with get_db() as conn:
+        lost_items = conn.execute("SELECT * FROM lost_items ORDER BY id DESC").fetchall()
+    for row in lost_items:
+        item = dict(row)
+        teks_gabungan = " ".join(str(item.get(key, "")) for key in
+            ("item_name", "category", "location", "date_lost", "description")).lower()
+        if query in teks_gabungan:
+            item["kind"] = "lost"
             hasil.append(item)
     return hasil
 
@@ -97,7 +102,18 @@ def halaman_search():
         )
         if barang_cocok:
             for item in barang_cocok:
-                elemen_hasil.append(buat_kartu_barang(item))
+                if item["kind"] == "found":
+                    elemen_hasil.append(buat_kartu_barang(item))
+                else:
+                    elemen_hasil.append(ElemenHTML(
+                        "a", [
+                            ElemenHTML("span", "📍 Laporan hilang", style="color:#B92535;font-size:12px;font-weight:700;"),
+                            ElemenHTML("h3", html.escape(item["item_name"]), style=f"margin:8px 0;color:{WARNA_BIRU_TUA};"),
+                            ElemenHTML("p", f"{html.escape(item['category'])} · {html.escape(item['location'])}", style=f"margin:0;color:{WARNA_TEKS_SEKUNDER};font-size:14px;"),
+                            ElemenHTML("p", html.escape(item["description"]), style=f"margin:8px 0 0;color:{WARNA_TEKS_UTAMA};font-size:14px;"),
+                        ], href=url_for("submission.lost_detail", item_id=item["id"]),
+                        style="display:block;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:10px;padding:16px;color:inherit;text-decoration:none;transition:transform .2s,box-shadow .2s;"
+                    ))
         else:
             elemen_hasil.append(
                 ElemenHTML(

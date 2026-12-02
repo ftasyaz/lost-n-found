@@ -1,242 +1,78 @@
-from flask import Blueprint, url_for
+import html
+import sqlite3
+from pathlib import Path
+
+from flask import Blueprint, session, url_for
+
 from template import (
-    DAFTAR_BARANG_FOUND,
     ElemenHTML,
-    WARNA_BIRU_TUA,
     WARNA_AKSEN_MERAH,
-    WARNA_KARTU,
-    WARNA_TEKS_UTAMA,
+    WARNA_BIRU_TUA,
     WARNA_TEKS_SEKUNDER,
-    WARNA_BORDER,
-    FONT_UTAMA,
     bangun_halaman,
     buat_tombol_navigasi,
 )
 
 home_bp = Blueprint("home_bp", __name__)
+DATABASE = Path(__file__).resolve().parent / "lost_found.db"
 
 
 def buat_kartu_statistik() -> ElemenHTML:
-    """Membuat kartu ringkasan jumlah barang ditemukan."""
-    total_found = len(DAFTAR_BARANG_FOUND)
-    menunggu_klaim = sum(
-        1 for item in DAFTAR_BARANG_FOUND if item["status"] == "Menunggu klaim"
-    )
+    with sqlite3.connect(DATABASE) as conn:
+        total_found = conn.execute("SELECT COUNT(*) FROM found_items").fetchone()[0]
+        menunggu_klaim = conn.execute(
+            "SELECT COUNT(*) FROM found_items WHERE status = 'Menunggu klaim'"
+        ).fetchone()[0]
+        total_lost = conn.execute("SELECT COUNT(*) FROM lost_items").fetchone()[0]
 
-    kotak_1 = ElemenHTML(
-        "div",
-        [
-            ElemenHTML(
-                "div",
-                str(total_found),
-                style=f"font-size:24px;font-weight:700;color:{WARNA_BIRU_TUA};",
-            ),
-            ElemenHTML(
-                "div",
-                "Total Found Items",
-                style=f"font-size:13px;color:{WARNA_TEKS_SEKUNDER};margin-top:4px;",
-            ),
-        ],
-        style=(
-            "flex:1;min-width:180px;background:#F8FAFC;border:1px solid #E2E8F0;"
-            "border-radius:8px;padding:16px;"
-        ),
-    )
-    kotak_2 = ElemenHTML(
-        "div",
-        [
-            ElemenHTML(
-                "div",
-                str(menunggu_klaim),
-                style=f"font-size:24px;font-weight:700;color:{WARNA_AKSEN_MERAH};",
-            ),
-            ElemenHTML(
-                "div",
-                "Menunggu Klaim",
-                style=f"font-size:13px;color:{WARNA_TEKS_SEKUNDER};margin-top:4px;",
-            ),
-        ],
-        style=(
-            "flex:1;min-width:180px;background:#F8FAFC;border:1px solid #E2E8F0;"
-            "border-radius:8px;padding:16px;"
-        ),
-    )
-
+    cards = [
+        (total_found, "Barang ditemukan", WARNA_BIRU_TUA),
+        (menunggu_klaim, "Menunggu klaim", WARNA_AKSEN_MERAH),
+        (total_lost, "Laporan barang hilang", WARNA_BIRU_TUA),
+    ]
     return ElemenHTML(
         "div",
-        [kotak_1, kotak_2],
+        [
+            ElemenHTML(
+                "div",
+                [
+                    ElemenHTML("div", str(value), style=f"font-size:26px;font-weight:750;color:{color};"),
+                    ElemenHTML("div", label, style=f"font-size:13px;color:{WARNA_TEKS_SEKUNDER};margin-top:4px;"),
+                ],
+                style="flex:1;min-width:170px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:18px;",
+            )
+            for value, label, color in cards
+        ],
         style="display:flex;gap:14px;flex-wrap:wrap;",
     )
 
 
 @home_bp.route("/")
 def home():
-    konten = [
+    user = session.get("user")
+    greeting = f"Halo, {html.escape(user['name'])}! 👋" if user else "Barang hilang? Kita cari bareng. 👋"
+    content = [
         ElemenHTML(
             "div",
             [
-                ElemenHTML(
-                    "h1",
-                    "Home",
-                    style=f"margin:0 0 6px 0;font-size:32px;font-weight:700;color:{WARNA_BIRU_TUA};",
-                ),
-                ElemenHTML(
-                    "p",
-                    "Temukan barang anda yang hilang atau kembalikan barang yang anda temukan.",
-                    style=f"margin:0;font-size:15px;color:{WARNA_TEKS_SEKUNDER};",
-                ),
+                ElemenHTML("span", "LOST & FOUND · KAMPUS UI", style=f"color:{WARNA_AKSEN_MERAH};font-size:12px;font-weight:750;letter-spacing:1.4px;"),
+                ElemenHTML("h1", greeting, style=f"margin:0;font-size:32px;font-weight:750;color:{WARNA_BIRU_TUA};"),
+                ElemenHTML("p", "Temukan kembali barangmu atau bantu barang temuan pulang ke pemiliknya.", style=f"margin:0;font-size:15px;color:{WARNA_TEKS_SEKUNDER};line-height:1.65;"),
             ],
+            style="display:flex;flex-direction:column;gap:8px;",
         ),
         buat_kartu_statistik(),
         ElemenHTML(
             "div",
             [
-                buat_tombol_navigasi(
-                    "Found Items",
-                    url_for("found_bp.halaman_found"),
-                    "Lihat daftar barang ditemukan dan ajukan klaim kepemilikan.",
-                ),
-                buat_tombol_navigasi(
-                    "Report Lost Item",
-                    url_for("home_bp.halaman_lost"),
-                    "Laporkan atau cek informasi barang yang hilang.",
-                ),
-                buat_tombol_navigasi(
-                    "Search Items",
-                    url_for("search_bp.halaman_search"),
-                    "Cari barang berdasarkan nama, lokasi, kategori, atau deskripsi.",
-                ),
+                buat_tombol_navigasi("📦 Lihat barang temuan", url_for("found_bp.halaman_found"), "Lihat barang yang sudah ditemukan dan ajukan klaim."),
+                buat_tombol_navigasi("📍 Lihat laporan barang hilang", url_for("submission.lost"), "Jelajahi laporan terbaru dari komunitas."),
+                buat_tombol_navigasi("＋ Laporkan barang hilang", url_for("submission.submission"), "Beri detail supaya pemilik barang bisa menghubungimu."),
+                buat_tombol_navigasi("＋ Laporkan barang temuan", url_for("submission.submission", report_type="found"), "Bantu pemilik menemukan barangnya."),
+                buat_tombol_navigasi("🔎 Cari barang", url_for("search_bp.halaman_search"), "Cari berdasarkan nama, lokasi, kategori, atau deskripsi."),
             ],
-            style="display:flex;flex-direction:column;gap:12px;",
+            style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;",
         ),
-        ElemenHTML(
-            "div",
-            "Tips: Periksa lokasi penitipan pada barang sebelum datang mengambil.",
-            style=(
-                f"background:#F8FAFC;border:1px solid #E2E8F0;border-left:4px solid {WARNA_BIRU_TUA};"
-                f"border-radius:8px;padding:12px 14px;font-size:13px;color:{WARNA_TEKS_SEKUNDER};"
-            ),
-        ),
+        ElemenHTML("div", "💡 Pastikan ciri khusus barang disampaikan saat mengajukan klaim.", style="background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:14px 16px;font-size:13px;color:#9A3412;"),
     ]
-    return bangun_halaman("Home - Lost & Found", konten)
-
-
-@home_bp.route("/lost")
-def halaman_lost():
-    gaya_input = (
-        f"width:100%;padding:11px 14px;background:{WARNA_KARTU};color:{WARNA_TEKS_UTAMA};"
-        f"border:1px solid {WARNA_BORDER};border-radius:8px;font-size:14px;"
-        f"font-family:{FONT_UTAMA};box-sizing:border-box;"
-    )
-    gaya_label = (
-        f"display:block;font-size:14px;font-weight:600;"
-        f"color:{WARNA_TEKS_UTAMA};margin-bottom:6px;"
-    )
-
-    form_lost = ElemenHTML(
-        "form",
-        [
-            ElemenHTML(
-                "div",
-                [
-                    ElemenHTML("label", "Item Name", for_="item_name", style=gaya_label),
-                    ElemenHTML(
-                        "input",
-                        type="text",
-                        id="item_name",
-                        name="item_name",
-                        placeholder="Enter item name",
-                        style=gaya_input,
-                    ),
-                ],
-                style="margin-bottom:16px;",
-            ),
-            ElemenHTML(
-                "div",
-                [
-                    ElemenHTML("label", "Category", for_="category", style=gaya_label),
-                    ElemenHTML(
-                        "select",
-                        [
-                            ElemenHTML("option", "Choose category", value=""),
-                            ElemenHTML("option", "Aksesoris", value="Aksesoris"),
-                            ElemenHTML("option", "Botol Minum", value="Botol Minum"),
-                            ElemenHTML("option", "Tas", value="Tas"),
-                            ElemenHTML("option", "Elektronik", value="Elektronik"),
-                        ],
-                        id="category",
-                        name="category",
-                        style=gaya_input,
-                    ),
-                ],
-                style="margin-bottom:16px;",
-            ),
-            ElemenHTML(
-                "div",
-                [
-                    ElemenHTML(
-                        "label",
-                        "Last Seen Location",
-                        for_="last_seen_location",
-                        style=gaya_label,
-                    ),
-                    ElemenHTML(
-                        "input",
-                        type="text",
-                        id="last_seen_location",
-                        name="last_seen_location",
-                        placeholder="Enter location",
-                        style=gaya_input,
-                    ),
-                ],
-                style="margin-bottom:16px;",
-            ),
-            ElemenHTML(
-                "div",
-                [
-                    ElemenHTML("label", "Date Lost", for_="date_lost", style=gaya_label),
-                    ElemenHTML(
-                        "input",
-                        type="date",
-                        id="date_lost",
-                        name="date_lost",
-                        style=gaya_input,
-                    ),
-                ],
-                style="margin-bottom:18px;",
-            ),
-            ElemenHTML(
-                "button",
-                "Submit Lost Report",
-                type="submit",
-                style=(
-                    f"width:100%;padding:13px 18px;background:{WARNA_BIRU_TUA};color:#FFFFFF;"
-                    f"border:none;border-radius:8px;font-size:15px;font-weight:600;"
-                    f"font-family:{FONT_UTAMA};cursor:pointer;"
-                ),
-            ),
-        ],
-        method="GET",
-        action=url_for("home_bp.halaman_lost"),
-    )
-
-    konten = [
-        ElemenHTML(
-            "div",
-            [
-                ElemenHTML(
-                    "h1",
-                    "Report Lost Item",
-                    style=f"margin:0 0 6px 0;font-size:30px;font-weight:700;color:{WARNA_BIRU_TUA};",
-                ),
-                ElemenHTML(
-                    "p",
-                    "Help us find your missing belongings.",
-                    style=f"margin:0;font-size:15px;color:{WARNA_TEKS_SEKUNDER};",
-                ),
-            ],
-        ),
-        form_lost,
-        buat_tombol_navigasi("Kembali ke Home", url_for("home_bp.home")),
-    ]
-    return bangun_halaman("Report Lost Item - Lost & Found", konten)
+    return bangun_halaman("Beranda - Lost & Found", content)

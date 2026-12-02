@@ -1,24 +1,20 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Login - LOST&amp;FOUND</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
   <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}" />
 </head>
 <body>
-  <nav class="navbar">
-    <a href="/" class="brand">LOST<span>&amp;</span>FOUND</a>
-    <div class="nav-links">
-      <a href="{{ url_for('auth.login') }}" class="active">Login</a>
-      <a href="{{ url_for('auth.register') }}">Register</a>
-    </div>
-  </nav>
+  {% include "_navbar.html" %}
 
-  <main class="main-container">
-    <div class="auth-card">
-      <h1>Login</h1>
-      <p class="subtitle">Sign in to report or track your missing belongings.</p>
+  <main class="page-shell main-container">
+    <div class="auth-card page-card">
+      <h1>Selamat datang 👋</h1>
+      <p class="subtitle">Masuk untuk melaporkan atau melacak barang yang hilang.</p>
 
       {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
@@ -28,22 +24,22 @@
         {% endif %}
       {% endwith %}
 
-      <form method="POST" action="{{ url_for('auth.login') }}">
+      <form method="POST" action="{{ url_for('auth.login', next=request.args.get('next', '')) }}">
         <div class="form-group">
           <label for="email">Email</label>
-          <input type="email" id="email" name="email" placeholder="Enter your email" required />
+          <input type="email" id="email" name="email" placeholder="nama@email.com" autocomplete="email" required />
         </div>
 
         <div class="form-group">
           <label for="password">Password</label>
-          <input type="password" id="password" name="password" placeholder="Enter your password" required />
+          <input type="password" id="password" name="password" placeholder="Masukkan password" autocomplete="current-password" required />
         </div>
 
-        <button type="submit" class="btn-submit">Login</button>
+        <button type="submit" class="btn-submit">Masuk ke akun →</button>
       </form>
 
       <p class="auth-footer">
-        Don't have an account? <a href="{{ url_for('auth.register') }}">Register here</a>
+        Belum punya akun? <a href="{{ url_for('auth.register') }}">Daftar di sini</a>
       </p>
     </div>
   </main>

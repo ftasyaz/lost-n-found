@@ -1,77 +1,64 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Submission - Lost & Found</title>
-
-    <link rel="stylesheet"
-    href="{{ url_for('static', filename='style.css') }}">
+    <title>{% if editing %}Edit{% else %}Buat{% endif %} Laporan - LOST&FOUND</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-
 <body>
-
-<nav class="navbar">
-    <h2>LOST<span>&</span>FOUND</h2>
-
-    <div>
-        <a href="/lost">Lost Items</a>
-        <a href="/submission" class="active">Submission</a>
-    </div>
-</nav>
-
-<div class="form-container">
-
-    <h1>Report Lost Item</h1>
-    <p class="subtitle">
-        Help us find your missing belongings.
-    </p>
-
-    <form action="/submission" method="POST"
-          enctype="multipart/form-data">
-
-        <label>Item Name</label>
-        <input type="text" name="item_name"
-        placeholder="Enter item name" required>
-
-        <label>Category</label>
-        <select name="category" required>
-            <option value="">Choose category</option>
-            <option value="Electronics">Electronics</option>
-            <option value="Accessories">Accessories</option>
-            <option value="Documents">Documents</option>
-            <option value="Clothing">Clothing</option>
-            <option value="Others">Others</option>
-        </select>
-
-        <label>Last Seen Location</label>
-        <input type="text" name="location"
-        placeholder="Enter location" required>
-
-        <label>Date Lost</label>
-        <input type="date" name="date_lost" required>
-
-        <label>Description</label>
-        <textarea name="description"
-        placeholder="Describe your lost item"
-        required></textarea>
-
-        <label>WhatsApp Number</label>
-        <input type="text" name="contact"
-        placeholder="628123456789" required>
-
-        <label>Upload Item Image</label>
-        <input type="file" name="image"
-        accept=".jpg,.jpeg,.png,.webp">
-
-        <button type="submit" class="submit-btn">
-            Submit Report
-        </button>
-
-    </form>
-
-</div>
-
+{% include "_navbar.html" %}
+<main class="page-shell">
+    <section class="page-card form-container">
+        {% set is_found = report_type == 'found' %}
+        <div class="page-heading">
+            <p class="eyebrow">LOST &amp; FOUND · KAMPUS UI</p>
+            <h1>{% if editing %}Edit{% else %}Buat{% endif %} laporan barang {% if is_found %}temuan{% else %}hilang{% endif %}</h1>
+            <p class="subtitle">Isi informasi yang jelas agar barang lebih mudah ditemukan atau kembali ke pemiliknya.</p>
+        </div>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}<div class="alert alert-{{ category }}">{{ message }}</div>{% endfor %}
+        {% endwith %}
+        <form method="POST" enctype="multipart/form-data" action="{% if editing %}{{ url_for('submission.edit_report', report_type=report_type, item_id=item_id) }}{% else %}{{ url_for('submission.submission', report_type=report_type) }}{% endif %}">
+            {% if not editing %}
+            <label for="report_type">Jenis laporan</label>
+            <select id="report_type" onchange="window.location.href=this.value">
+                <option value="{{ url_for('submission.submission', report_type='lost') }}" {% if not is_found %}selected{% endif %}>Barang hilang</option>
+                <option value="{{ url_for('submission.submission', report_type='found') }}" {% if is_found %}selected{% endif %}>Barang temuan</option>
+            </select>
+            {% endif %}
+            <label for="item_name">Nama barang</label>
+            <input id="item_name" type="text" name="item_name" value="{{ form.get('item_name', '') }}" maxlength="100" placeholder="Contoh: Tumbler biru" required>
+            <label for="category">Kategori</label>
+            <select id="category" name="category" required>
+                <option value="" disabled {% if not form.get('category') %}selected{% endif %}>Pilih kategori</option>
+                {% for category in ['Elektronik', 'Aksesoris', 'Dokumen', 'Pakaian', 'Tas', 'Botol Minum', 'Lainnya'] %}
+                <option value="{{ category }}" {% if form.get('category') == category %}selected{% endif %}>{{ category }}</option>
+                {% endfor %}
+            </select>
+            <label for="location">{% if is_found %}Lokasi barang ditemukan{% else %}Lokasi terakhir terlihat{% endif %}</label>
+            <input id="location" type="text" name="location" value="{{ form.get('location', '') }}" maxlength="150" placeholder="Contoh: Perpustakaan lantai 2" required>
+            <label for="date_lost">{% if is_found %}Tanggal ditemukan{% else %}Tanggal hilang{% endif %}</label>
+            <input id="date_lost" type="date" name="date_lost" value="{{ form.get('date_lost', '')[:10] }}" required>
+            <label for="description">Deskripsi dan ciri khusus</label>
+            <textarea id="description" name="description" maxlength="2000" placeholder="Ceritakan warna, merek, atau ciri lain" required>{{ form.get('description', '') }}</textarea>
+            <label for="contact">Nomor WhatsApp</label>
+            <input id="contact" type="tel" name="contact" value="{{ form.get('contact', '') }}" inputmode="tel" maxlength="20" placeholder="628123456789" required>
+            <label for="image">Foto barang (opsional, maksimal 5 MB)</label>
+            <input id="image" type="file" name="image" accept=".jpg,.jpeg,.png,.webp">
+            <label for="status">Status barang</label>
+            <select id="status" name="status" required>
+                {% if is_found %}
+                <option value="Menunggu klaim" {% if form.get('status', 'Menunggu klaim') == 'Menunggu klaim' %}selected{% endif %}>Menunggu klaim</option>
+                <option value="Sudah dikembalikan" {% if form.get('status') == 'Sudah dikembalikan' %}selected{% endif %}>Sudah dikembalikan</option>
+                {% else %}
+                <option value="Masih dicari" {% if form.get('status', 'Masih dicari') == 'Masih dicari' %}selected{% endif %}>Masih dicari</option>
+                <option value="Sudah ditemukan" {% if form.get('status') == 'Sudah ditemukan' %}selected{% endif %}>Sudah ditemukan</option>
+                {% endif %}
+            </select>
+            <button class="submit-btn" type="submit">{% if editing %}Simpan perubahan{% else %}Kirim laporan{% endif %} →</button>
+        </form>
+    </section>
+</main>
 </body>
 </html>
