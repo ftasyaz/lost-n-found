@@ -84,7 +84,7 @@ def login():
             "email": matched_user["email"],
         }
         flash(f"Selamat datang, {matched_user['name']}!", "success")
-        return redirect(url_for("home"))
+        return redirect(url_for("home_bp.home"))
 
     return render_template("login.html")
 
