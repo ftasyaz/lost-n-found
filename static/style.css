@@ -35,6 +35,71 @@ body {
     color: #FF6570;
 }
 
+.home-container {
+    max-width: 1100px;
+    margin: 45px auto;
+    padding: 0 8%;
+}
+
+.home-hero {
+    padding: 64px 48px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+    text-align: center;
+}
+
+.home-eyebrow {
+    margin-bottom: 12px;
+    color: #D93645;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.home-hero h1 {
+    margin-bottom: 12px;
+}
+
+.home-greeting {
+    color: #7A8495;
+    line-height: 1.6;
+}
+
+.home-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.home-btn {
+    display: inline-block;
+    padding: 12px 18px;
+    border: 1px solid #D93645;
+    border-radius: 7px;
+    color: white;
+    background: #D93645;
+    font-weight: bold;
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s;
+}
+
+.home-btn:hover {
+    background: #B92535;
+}
+
+.home-btn-secondary {
+    color: #D93645;
+    background: white;
+}
+
+.home-btn-secondary:hover {
+    color: white;
+}
+
 .form-container {
     max-width: 650px;
     margin: 45px auto;
@@ -165,6 +230,27 @@ input:focus, select:focus, textarea:focus {
 @media (max-width: 600px) {
     .navbar {
         padding: 18px 5%;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .navbar > div {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .navbar a {
+        margin-left: 0;
+    }
+
+    .home-container {
+        margin: 25px auto;
+        padding: 0 5%;
+    }
+
+    .home-hero {
+        padding: 42px 22px;
     }
 
     .form-container {

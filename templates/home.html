@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beranda - LOST&amp;FOUND</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <h2>LOST<span>&amp;</span>FOUND</h2>
+        <div>
+            <a href="{{ url_for('home') }}" class="active">Beranda</a>
+            <a href="{{ url_for('submission.lost') }}">Lost Items</a>
+            <a href="{{ url_for('submission.submission') }}">Submission</a>
+            {% if user %}
+                <a href="{{ url_for('auth.logout') }}">Logout</a>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}">Login</a>
+                <a href="{{ url_for('auth.register') }}">Daftar</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <main class="home-container">
+        <section class="home-hero">
+            <p class="home-eyebrow">Temukan kembali, bantu menemukan</p>
+            <h1>Selamat datang di Lost &amp; Found</h1>
+            {% if user %}
+                <p class="home-greeting">Halo, {{ user.name }}. Senang melihatmu kembali.</p>
+            {% else %}
+                <p class="home-greeting">Tempat untuk melaporkan dan mencari barang yang hilang.</p>
+            {% endif %}
+
+            <div class="home-actions">
+                <a href="{{ url_for('submission.lost') }}" class="home-btn home-btn-primary">Lihat Barang Hilang</a>
+                <a href="{{ url_for('submission.submission') }}" class="home-btn home-btn-secondary">Buat Laporan</a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
