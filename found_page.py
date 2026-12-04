@@ -513,7 +513,7 @@ def detail_laporan_barang(item_id: int):
                         "Klaim Barang Ini",
                         type="submit",
                         style=(
-                            f"width:100%;padding:13px 18px;margin-top:16px;background:{WARNA_BIRU_TUA};"
+                            f"width:100%;padding:13px 18px;margin-top:16px;background:{WARNA_AKSEN_MERAH};"
                             f"color:#FFFFFF;border:none;border-radius:8px;font-size:15px;"
                             f"font-weight:600;font-family:{FONT_UTAMA};cursor:pointer;"
                         ),

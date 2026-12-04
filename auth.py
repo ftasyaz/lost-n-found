@@ -4,7 +4,7 @@ from flask import Blueprint, flash, redirect, render_template, request, session,
 from werkzeug.security import check_password_hash, generate_password_hash
 
 auth_bp = Blueprint("auth", __name__)
-USERS_FILE = Path("data/users.json")
+USERS_FILE = Path(__file__).resolve().parent / "data" / "users.json"
 
 
 def load_users() -> list[dict]:
