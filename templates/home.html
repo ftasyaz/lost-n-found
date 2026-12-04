@@ -11,7 +11,6 @@
         <h2>LOST<span>&amp;</span>FOUND</h2>
         <div>
             <a href="{{ url_for('home') }}" class="active">Beranda</a>
-            <a href="{{ url_for('submission.lost') }}">Lost Items</a>
             <a href="{{ url_for('submission.submission') }}">Submission</a>
             {% if user %}
                 <a href="{{ url_for('auth.logout') }}">Logout</a>

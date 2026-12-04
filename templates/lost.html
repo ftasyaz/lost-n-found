@@ -10,7 +10,6 @@
     <nav class="navbar">
         <h2>LOST<span>&</span>FOUND</h2>
         <div>
-            <a href="{{ url_for('submission.lost') }}" style="color: white; margin-right: 16px; text-decoration: none;">Lost Items</a>
             <a href="{{ url_for('submission.submission') }}" style="color: white; text-decoration: none;">Submission</a>
         </div>
     </nav>
@@ -35,6 +34,9 @@
         {% else %}
             <p>Belum ada laporan barang hilang. <a href="{{ url_for('submission.submission') }}">Buat laporan sekarang</a>.</p>
         {% endfor %}
+
+        <a href="{{ url_for('home_bp.halaman_lost') }}" class="home-btn" style="margin-top: 8px; width: 100%; box-sizing: border-box;">Report Lost Item</a>
+        <a href="{{ url_for('home_bp.home') }}" style="display: flex; flex-direction: column; align-items: flex-start; justify-content: center; text-decoration: none; color: #FFFFFF; background: #172F65; padding: 14px 18px; border-radius: 8px; font-weight: 600; font-size: 15px; width: 100%; box-sizing: border-box; margin-top: 8px;">Kembali ke Home</a>
     </main>
 </body>
 </html>

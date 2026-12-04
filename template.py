@@ -11,41 +11,7 @@ WARNA_BORDER = "#CBD5E1"
 FONT_UTAMA = 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'
 
 # Data contoh barang ditemukan (disimpan di memori)
-DAFTAR_BARANG_FOUND = [
-    {
-        "id": 1,
-        "nama": "Dompet Kulit Hitam (Kategori: Aksesoris)",
-        "foto_url": "https://placehold.co/600x300/172F65/ffffff?text=Foto+Dompet+(Sensor)",
-        "sensor_foto": True,
-        "lokasi_ditemukan": "Kantin Gedung B, Meja 04",
-        "waktu_ditemukan": "28 Nov 2026, 10:15 WIB",
-        "lokasi_penitipan": "Pos Satpam Utama",
-        "status": "Menunggu klaim",
-        "deskripsi": "Dompet lipat warna hitam berisi kartu identitas (nomor disensor) dan beberapa uang tunai.",
-    },
-    {
-        "id": 2,
-        "nama": "Tumbler Stainless Biru (Kategori: Botol Minum)",
-        "foto_url": "https://placehold.co/600x300/172F65/ffffff?text=Foto+Tumbler+Biru",
-        "sensor_foto": False,
-        "lokasi_ditemukan": "Perpustakaan Lantai 2",
-        "waktu_ditemukan": "27 Nov 2026, 15:40 WIB",
-        "lokasi_penitipan": "Sekretariat",
-        "status": "Menunggu klaim",
-        "deskripsi": "Tumbler kapasitas 500ml dengan stiker kecil di bagian bawah.",
-    },
-    {
-        "id": 3,
-        "nama": "Tas Ransel Abu-abu (Kategori: Tas)",
-        "foto_url": "https://placehold.co/600x300/172F65/ffffff?text=Foto+Tas+Ransel+(Sensor)",
-        "sensor_foto": True,
-        "lokasi_ditemukan": "Ruang Kelas 302",
-        "waktu_ditemukan": "26 Nov 2026, 13:00 WIB",
-        "lokasi_penitipan": "Dibawa penemu (Raka - 0812xxxx)",
-        "status": "Sudah dikembalikan",
-        "deskripsi": "Tas ransel berisi buku catatan dan pengisi daya laptop.",
-    },
-]
+DAFTAR_BARANG_FOUND = []
 
 
 class ElemenHTML:
@@ -90,43 +56,9 @@ def buat_navbar() -> ElemenHTML:
         ),
     )
 
-    menu_kanan = ElemenHTML(
-        "nav",
-        [
-            ElemenHTML(
-                "a",
-                "Found Items",
-                href=url_for("found_bp.halaman_found"),
-                style=(
-                    "color:#FFFFFF;text-decoration:none;font-size:14px;"
-                    "font-weight:500;white-space:nowrap;"
-                ),
-            ),
-            ElemenHTML(
-                "a",
-                "Search",
-                href=url_for("search_bp.halaman_search"),
-                style=(
-                    "color:#FFFFFF;text-decoration:none;font-size:14px;"
-                    "font-weight:500;white-space:nowrap;"
-                ),
-            ),
-            ElemenHTML(
-                "a",
-                "Lost Items",
-                href=url_for("home_bp.halaman_lost"),
-                style=(
-                    f"color:{WARNA_AKSEN_MERAH};text-decoration:none;font-size:14px;"
-                    "font-weight:600;white-space:nowrap;"
-                ),
-            ),
-        ],
-        style="display:flex;align-items:center;gap:22px;flex-wrap:wrap;",
-    )
-
     wadah_nav = ElemenHTML(
         "div",
-        [logo, menu_kanan],
+        [logo],
         style=(
             "width:100%;max-width:960px;margin:0 auto;padding:0 24px;"
             "display:flex;align-items:center;justify-content:space-between;gap:16px;"

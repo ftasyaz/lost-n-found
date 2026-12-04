@@ -1,4 +1,7 @@
+import html
+
 from flask import Blueprint, session, url_for
+from submission import get_db
 from template import (
     DAFTAR_BARANG_FOUND,
     ElemenHTML,
@@ -18,10 +21,20 @@ home_bp = Blueprint("home_bp", __name__)
 
 def buat_kartu_statistik() -> ElemenHTML:
     """Membuat kartu ringkasan jumlah barang ditemukan."""
-    total_found = len(DAFTAR_BARANG_FOUND)
-    menunggu_klaim = sum(
+    menunggu_klaim_contoh = sum(
         1 for item in DAFTAR_BARANG_FOUND if item["status"] == "Menunggu klaim"
     )
+    conn = get_db()
+    total_found_laporan = conn.execute(
+        "SELECT COUNT(*) FROM found_items"
+    ).fetchone()[0]
+    menunggu_klaim_laporan = conn.execute(
+        "SELECT COUNT(*) FROM found_items WHERE status = ?",
+        ("Menunggu klaim",),
+    ).fetchone()[0]
+    conn.close()
+    total_found = len(DAFTAR_BARANG_FOUND) + total_found_laporan
+    menunggu_klaim = menunggu_klaim_contoh + menunggu_klaim_laporan
 
     kotak_1 = ElemenHTML(
         "div",
@@ -71,12 +84,14 @@ def buat_kartu_statistik() -> ElemenHTML:
 
 @home_bp.route("/")
 def home():
+    pengguna = session.get("user")
     tombol_logout = (
         [
             buat_tombol_navigasi(
                 "Logout",
                 url_for("auth.logout"),
                 "Keluar dari akun.",
+                warna_latar=WARNA_AKSEN_MERAH,
             )
         ]
         if session.get("user")
@@ -91,6 +106,17 @@ def home():
                     "h1",
                     "Home",
                     style=f"margin:0 0 6px 0;font-size:32px;font-weight:700;color:{WARNA_BIRU_TUA};",
+                ),
+                *(
+                    [
+                        ElemenHTML(
+                            "p",
+                            f"Selamat datang {html.escape(pengguna['name'])}",
+                            style=f"margin:0 0 6px 0;font-size:16px;color:{WARNA_TEKS_UTAMA};",
+                        )
+                    ]
+                    if pengguna
+                    else []
                 ),
                 ElemenHTML(
                     "p",
@@ -109,12 +135,7 @@ def home():
                     "Lihat daftar barang ditemukan dan ajukan klaim kepemilikan.",
                 ),
                 buat_tombol_navigasi(
-                    "Report Lost Item",
-                    url_for("home_bp.halaman_lost"),
-                    "Laporkan atau cek informasi barang yang hilang.",
-                ),
-                buat_tombol_navigasi(
-                    "Daftar Barang Hilang",
+                    "Lost Items",
                     url_for("submission.lost"),
                     "Lihat barang hilang yang sudah dilaporkan.",
                 ),
@@ -123,20 +144,16 @@ def home():
                     url_for("search_bp.halaman_search"),
                     "Cari barang berdasarkan nama, lokasi, kategori, atau deskripsi.",
                 ),
-                buat_tombol_navigasi(
-                    "Buat Laporan Barang",
-                    url_for("submission.submission"),
-                    "Laporkan barang yang hilang.",
-                ),
-                buat_tombol_navigasi(
-                    "Login Akun",
-                    url_for("auth.login"),
-                    "Masuk ke akun Lost & Found.",
-                ),
-                buat_tombol_navigasi(
-                    "Daftar Akun Baru",
-                    url_for("auth.register"),
-                    "Buat akun Lost & Found.",
+                *(
+                    [
+                        buat_tombol_navigasi(
+                            "Login Akun",
+                            url_for("auth.login"),
+                            "Masuk ke akun Lost & Found.",
+                        )
+                    ]
+                    if not pengguna
+                    else []
                 ),
                 *tombol_logout,
             ],

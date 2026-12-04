@@ -43,6 +43,30 @@ def init_submission_db():
         )
     """)
 
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS found_items (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            item_name TEXT NOT NULL,
+            category TEXT NOT NULL,
+            location TEXT NOT NULL,
+            date_found TEXT NOT NULL,
+            description TEXT NOT NULL,
+            contact TEXT NOT NULL,
+            image TEXT,
+            status TEXT NOT NULL DEFAULT 'Menunggu klaim'
+        )
+    """)
+
+    found_columns = {
+        row["name"] for row in conn.execute("PRAGMA table_info(found_items)")
+    }
+    if "status" not in found_columns:
+        conn.execute(
+            "ALTER TABLE found_items ADD COLUMN status TEXT NOT NULL DEFAULT 'Menunggu klaim'"
+        )
+    if "claimed_by" not in found_columns:
+        conn.execute("ALTER TABLE found_items ADD COLUMN claimed_by TEXT")
+
     conn.commit()
     conn.close()
 
@@ -116,6 +140,56 @@ def submission():
         return redirect(url_for("submission.lost"))
 
     return render_template("submission.html")
+
+
+@submission_bp.route("/found-submission", methods=["GET", "POST"])
+def found_submission():
+    if request.method == "POST":
+        item_name = request.form.get("item_name", "").strip()
+        category = request.form.get("category", "").strip()
+        location = request.form.get("location", "").strip()
+        date_found = request.form.get("date_found", "").strip()
+        description = request.form.get("description", "").strip()
+        contact = request.form.get("contact", "").strip()
+
+        if not all([
+            item_name, category, location,
+            date_found, description, contact
+        ]):
+            return "Semua kolom wajib diisi.", 400
+
+        image = request.files.get("image")
+        filename = None
+
+        if image and image.filename:
+            if not allowed_file(image.filename):
+                return "Format foto harus JPG, JPEG, PNG, atau WEBP.", 400
+
+            extension = image.filename.rsplit(".", 1)[1].lower()
+            filename = secure_filename(f"{uuid.uuid4().hex}.{extension}")
+            image.save(UPLOAD_FOLDER / filename)
+
+        conn = get_db()
+        conn.execute("""
+            INSERT INTO found_items
+            (item_name, category, location, date_found,
+             description, contact, image)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        """, (
+            item_name,
+            category,
+            location,
+            date_found,
+            description,
+            contact,
+            filename
+        ))
+        conn.commit()
+        conn.close()
+
+        return redirect(url_for("found_bp.halaman_found"))
+
+    return render_template("found_submission.html")
 
 
 # ROUTE LOST
