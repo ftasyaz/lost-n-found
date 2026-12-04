@@ -196,6 +196,7 @@ def halaman_lost():
                         id="item_name",
                         name="item_name",
                         placeholder="Enter item name",
+                        required=True,
                         style=gaya_input,
                     ),
                 ],
@@ -216,6 +217,7 @@ def halaman_lost():
                         ],
                         id="category",
                         name="category",
+                        required=True,
                         style=gaya_input,
                     ),
                 ],
@@ -234,8 +236,9 @@ def halaman_lost():
                         "input",
                         type="text",
                         id="last_seen_location",
-                        name="last_seen_location",
+                        name="location",
                         placeholder="Enter location",
+                        required=True,
                         style=gaya_input,
                     ),
                 ],
@@ -250,6 +253,48 @@ def halaman_lost():
                         type="date",
                         id="date_lost",
                         name="date_lost",
+                        required=True,
+                        style=gaya_input,
+                    ),
+                ],
+                style="margin-bottom:18px;",
+            ),
+            ElemenHTML(
+                "div",
+                [
+                    ElemenHTML(
+                        "label",
+                        "Description",
+                        for_="description",
+                        style=gaya_label,
+                    ),
+                    ElemenHTML(
+                        "textarea",
+                        id="description",
+                        name="description",
+                        placeholder="Describe your lost item",
+                        required=True,
+                        style=f"{gaya_input}height:100px;resize:vertical;",
+                    ),
+                ],
+                style="margin-bottom:16px;",
+            ),
+            ElemenHTML(
+                "div",
+                [
+                    ElemenHTML(
+                        "label",
+                        "WhatsApp Number",
+                        for_="contact",
+                        style=gaya_label,
+                    ),
+                    ElemenHTML(
+                        "input",
+                        type="text",
+                        id="contact",
+                        name="contact",
+                        placeholder="628123456789",
+                        required=True,
                         style=gaya_input,
                     ),
                 ],
@@ -257,17 +302,17 @@ def halaman_lost():
             ),
             ElemenHTML(
                 "button",
-                "Submit Lost Report",
+                "Submit Report",
                 type="submit",
                 style=(
-                    f"width:100%;padding:13px 18px;background:{WARNA_BIRU_TUA};color:#FFFFFF;"
+                    "width:100%;padding:13px 18px;background:#D93645;color:#FFFFFF;"
                     f"border:none;border-radius:8px;font-size:15px;font-weight:600;"
                     f"font-family:{FONT_UTAMA};cursor:pointer;"
                 ),
             ),
         ],
-        method="GET",
-        action=url_for("home_bp.halaman_lost"),
+        method="POST",
+        action=url_for("submission.submission"),
     )
 
     konten = [
