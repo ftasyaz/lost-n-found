@@ -158,7 +158,7 @@ def halaman_search():
                 "Cari Barang",
                 type="submit",
                 style=(
-                    f"width:100%;padding:13px 18px;background:{WARNA_BIRU_TUA};color:#FFFFFF;"
+                    f"width:100%;padding:13px 18px;background:#D93645;color:#FFFFFF;"
                     f"border:none;border-radius:8px;font-size:15px;font-weight:600;"
                     f"font-family:{FONT_UTAMA};cursor:pointer;"
                 ),

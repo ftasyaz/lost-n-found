@@ -136,7 +136,7 @@ def halaman_found():
         ])
     konten.append(
         buat_tombol_navigasi(
-            "Report Found Item",
+            "Laporkan Barang Temuan",
             url_for("submission.found_submission"),
             warna_latar=WARNA_AKSEN_MERAH,
         )

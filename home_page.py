@@ -210,10 +210,11 @@ def halaman_lost():
                         "select",
                         [
                             ElemenHTML("option", "Choose category", value=""),
-                            ElemenHTML("option", "Aksesoris", value="Aksesoris"),
-                            ElemenHTML("option", "Botol Minum", value="Botol Minum"),
-                            ElemenHTML("option", "Tas", value="Tas"),
-                            ElemenHTML("option", "Elektronik", value="Elektronik"),
+                            ElemenHTML("option", "Electronics", value="Electronics"),
+                            ElemenHTML("option", "Accessories", value="Accessories"),
+                            ElemenHTML("option", "Documents", value="Documents"),
+                            ElemenHTML("option", "Clothing", value="Clothing"),
+                            ElemenHTML("option", "Others", value="Others`"),
                         ],
                         id="category",
                         name="category",
@@ -301,6 +302,26 @@ def halaman_lost():
                 style="margin-bottom:18px;",
             ),
             ElemenHTML(
+                "div",
+                [
+                    ElemenHTML(
+                        "label",
+                        "Upload Item Image",
+                        for_="image",
+                        style=gaya_label,
+                    ),
+                    ElemenHTML(
+                        "input",
+                        type="file",
+                        id="image",
+                        name="image",
+                        accept=".jpg,.jpeg,.png,.webp",
+                        style=gaya_input,
+                    ),
+                ],
+                style="margin-bottom:18px;",
+            ),
+            ElemenHTML(
                 "button",
                 "Submit Report",
                 type="submit",
@@ -313,6 +334,7 @@ def halaman_lost():
         ],
         method="POST",
         action=url_for("submission.submission"),
+        enctype="multipart/form-data",
     )
 
     konten = [
@@ -321,7 +343,7 @@ def halaman_lost():
             [
                 ElemenHTML(
                     "h1",
-                    "Report Lost Item",
+                    "Laporkan Barang Hilang",
                     style=f"margin:0 0 6px 0;font-size:30px;font-weight:700;color:{WARNA_BIRU_TUA};",
                 ),
                 ElemenHTML(
