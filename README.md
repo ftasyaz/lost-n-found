@@ -2,119 +2,113 @@
 
 **Temukan kembali barang yang hilang, bantu barang temuan pulang.**
 
-Lost & Found adalah platform berbasis web yang dirancang untuk membantu pengguna melaporkan, mencari, dan menemukan barang yang hilang maupun barang yang ditemukan.
-
-## Tentang Proyek
-
-Kehilangan barang merupakan masalah yang dapat terjadi di mana saja. Namun, informasi mengenai barang hilang atau barang temuan sering kali tersebar dan sulit ditemukan oleh orang yang tepat.
-
-Lost & Found hadir sebagai platform terpusat yang memungkinkan pengguna membagikan informasi mengenai barang hilang dan temuan. Dengan adanya platform ini, proses pencarian dan pengembalian barang diharapkan menjadi lebih mudah dan terorganisir.
+Lost & Found adalah aplikasi web untuk membuat dan menelusuri laporan barang hilang maupun barang temuan. Pengguna dapat mencari laporan, menghubungi pelapor, mengajukan klaim barang temuan, dan memantau laporan melalui dashboard.
 
 Proyek ini dikembangkan sebagai bagian dari tugas akhir mata kuliah **Dasar-Dasar Pemrograman 1 (DDP1), Fakultas Ilmu Komputer, Universitas Indonesia**.
 
-## Fitur Utama
+## Fitur
 
-Berikut merupakan fitur-fitur yang dirancang dalam aplikasi Lost & Found:
+- Registrasi, login, dan logout. Password disimpan sebagai hash; data akun disimpan di `data/users.json`.
+- Membuat laporan barang hilang atau barang temuan, termasuk kategori, lokasi, tanggal, deskripsi, kontak, dan foto.
+- Menjelajahi laporan serta mencari dan memfilter berdasarkan kata kunci, jenis laporan, dan status.
+- Melihat detail laporan barang hilang maupun temuan. Nomor kontak disamarkan untuk pengunjung yang belum login.
+- Mengajukan klaim barang temuan dengan akun yang sudah login dan jawaban detail verifikasi yang ditetapkan pelapor.
+- Mengelola laporan milik sendiri di dashboard: mengedit, menghapus, dan memperbarui status yang diizinkan.
+- Pelapor dapat menerima atau menolak klaim. Setelah klaim disetujui, pelapor dan pengklaim masing-masing mengonfirmasi serah-terima; laporan temuan menjadi selesai setelah keduanya mengonfirmasi.
+- Notifikasi dashboard untuk pembaruan klaim dan serah-terima.
 
-- **Login & Register** — Memungkinkan pengguna membuat akun dan masuk ke dalam aplikasi.
-- **Lost Items** — Menampilkan daftar barang yang dilaporkan hilang.
-- **Found Items** — Menampilkan daftar barang yang ditemukan.
-- **Item Submission** — Memungkinkan pengguna mengirimkan laporan barang hilang maupun barang temuan.
-- **Search & Filtering** — Membantu pengguna mencari barang berdasarkan informasi atau kategori tertentu.
-- **User Profile** — Menampilkan informasi dan aktivitas pengguna.
-- **Item Detail** — Menampilkan informasi lengkap mengenai barang yang dilaporkan.
-- **WhatsApp Contact** — Memudahkan pengguna menghubungi pelapor atau penemu barang.
-- **Claim & Resolve Status** — Memungkinkan status barang diperbarui sesuai perkembangan proses pencarian dan pengembalian.
+Status laporan yang digunakan adalah **Aktif**, **Dalam proses**, **Selesai**, dan **Dibatalkan**. Tidak semua perubahan status tersedia pada setiap tahap; klaim dan konfirmasi serah-terima mengatur alur status laporan temuan.
 
-## Teknologi yang Digunakan
+## Teknologi
 
-| Teknologi | Kegunaan |
+| Teknologi | Penggunaan |
 |---|---|
-| Python | Bahasa pemrograman utama |
-| Flask | Framework untuk pengembangan web |
-| HTML | Menyusun struktur halaman web |
-| CSS | Mengatur tampilan dan desain halaman |
-| JavaScript | Menambahkan interaktivitas pada halaman |
-| SQLite | Menyimpan data aplikasi |
-| Git & GitHub | Version control dan kolaborasi tim |
+| Python | Logika aplikasi |
+| Flask | Aplikasi web, routing, sesi, dan blueprint |
+| Jinja2, HTML | Template halaman dan struktur antarmuka |
+| CSS | Tampilan halaman dan autentikasi |
+| SQLite | Laporan, klaim, notifikasi, dan riwayat status |
+| JSON | Penyimpanan akun pengguna |
+
+Antarmuka menggunakan template HTML dan elemen HTML yang dirakit dari Python. Tidak ada berkas JavaScript aplikasi di direktori `static/` saat ini.
 
 ## Struktur Proyek
 
 ```text
 lost-n-found/
-├── static/              # File CSS, JavaScript, dan gambar
-├── templates/           # Template halaman HTML
-├── app.py               # Entry point aplikasi Flask
-├── auth.py              # Proses autentikasi pengguna
-├── found_page.py        # Detail dan proses klaim barang temuan
-├── home_page.py         # Katalog utama, pencarian, dan filter laporan
-├── submission.py        # Proses pengiriman laporan
-├── run_submission.py    # Menjalankan fitur submission
-├── template.py          # Modul template
-├── lost_found.db        # Database aplikasi
-├── requirements.txt     # Daftar dependensi Python
-└── README.md            # Dokumentasi proyek
+├── app.py                  # Membuat aplikasi Flask, inisialisasi DB, dan mendaftarkan blueprint
+├── auth.py                 # Registrasi, login, dan logout
+├── found_page.py           # Daftar/detail barang temuan dan pengajuan klaim
+├── home_page.py            # Beranda, katalog laporan, pencarian, dan filter
+├── submission.py           # Database, pengiriman laporan, dashboard, notifikasi, dan pengelolaan laporan
+├── template.py             # Komponen HTML dan tata letak yang dirakit dengan Python
+├── run_submission.py       # Runner tambahan yang mengimpor aplikasi dari app.py
+├── requirements.txt        # Dependensi Python yang dipatok versinya
+├── lost_found.db           # Database SQLite (dibuat/diinisialisasi aplikasi)
+├── data/
+│   └── users.json          # Data akun pengguna
+├── templates/              # Template Jinja2 untuk autentikasi, laporan, dan dashboard
+└── static/
+    ├── style.css           # Gaya umum
+    ├── auth.css            # Gaya halaman autentikasi
+    ├── fonts/              # Font Poppins
+    └── uploads/            # Foto laporan yang diunggah
 ```
 
-## Instalasi dan Menjalankan Aplikasi
+## Menjalankan Aplikasi
 
-### 1. Clone Repository
+Pastikan Python tersedia, lalu jalankan dari direktori proyek.
 
-```bash
-git clone https://github.com/ftasyaz/lost-n-found.git
-```
+1. Buat dan aktifkan virtual environment:
 
-### 2. Masuk ke Direktori Proyek
+   ```bash
+   python -m venv .venv
+   ```
 
-```bash
-cd lost-n-found
-```
+   Windows PowerShell:
 
-### 3. Buat Virtual Environment
+   ```powershell
+   .venv\Scripts\Activate.ps1
+   ```
 
-```bash
-python -m venv .venv
-```
+   Windows Command Prompt:
 
-Aktifkan virtual environment:
+   ```bat
+   .venv\Scripts\activate.bat
+   ```
 
-**Windows:**
-```bash
-.venv\Scripts\activate
-```
+   macOS/Linux:
 
-**macOS/Linux:**
-```bash
-source .venv/bin/activate
-```
+   ```bash
+   source .venv/bin/activate
+   ```
 
-### 4. Install Dependencies
+2. Pasang dependensi:
 
-```bash
-pip install -r requirements.txt
-```
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-### 5. Jalankan Aplikasi
+3. Jalankan aplikasi:
 
-```bash
-python app.py
-```
+   ```bash
+   python app.py
+   ```
 
-### 6. Buka Aplikasi
+4. Buka `http://127.0.0.1:5000/` di browser.
 
-Buka browser dan kunjungi:
+`app.py` menginisialisasi tabel SQLite saat aplikasi dimulai. Jangan gunakan server debug Flask untuk deployment publik.
 
-```text
-http://127.0.0.1:5000/
-```
+## Catatan Data Lokal
+
+Database SQLite dan `data/users.json` merupakan penyimpanan lokal proyek. Aplikasi menulis data akun ke `data/users.json` dan menyimpan data laporan di `lost_found.db`; folder unggahan juga harus dapat ditulisi. Untuk memulai dari data bersih, cadangkan dahulu data yang ingin disimpan sebelum mengganti atau menghapus berkas data lokal.
 
 ## Anggota Kelompok
+
 1. Fatania Hasya Zulkarnaen (@ftasyaz)
 2. Lulu Al Maknun (@lulualmknn)
 3. Muhammad Naufal Azzamy (@rafixx286)
 4. Regina Ridaila Andhika (@rgnandhika)
-
-
 
 ## Informasi Proyek
 
