@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Laporan - LOST&amp;FOUND</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <h2>LOST<span>&amp;</span>FOUND</h2>
+        <div><a href="{{ url_for('home_bp.home') }}">Home</a>{% if logged_in %}<a href="{{ url_for('submission.dashboard') }}">Dashboard</a>{% else %}<a href="{{ url_for('auth.login', next=request.path) }}">Masuk</a>{% endif %}</div>
+    </nav>
+    <main class="form-container detail-container">
+        <div class="detail-badges">
+            <span class="status-badge type-badge">{{ 'DITEMUKAN' if report_type == 'found' else 'HILANG' }}</span>
+            <span class="status-badge status-{{ item['status']|lower|replace(' ', '-') }}">{{ item['status'] }}</span>
+        </div>
+        <h1>{{ item['item_name'] }}</h1>
+        {% if item['image'] %}<img class="detail-image" src="{{ url_for('static', filename='uploads/' + item['image']) }}" alt="{{ item['item_name'] }}">{% endif %}
+        <div class="detail-information">
+            <p><strong>Kategori</strong><span>{{ item['category'] }}</span></p>
+            <p><strong>{{ 'Lokasi ditemukan' if report_type == 'found' else 'Lokasi terakhir dilihat' }}</strong><span>{{ item['location'] }}</span></p>
+            <p><strong>{{ 'Tanggal ditemukan' if report_type == 'found' else 'Tanggal hilang' }}</strong><span>{{ item['date_found'] if report_type == 'found' else item['date_lost'] }}</span></p>
+            <p><strong>Deskripsi</strong><span>{{ item['description'] }}</span></p>
+            <p><strong>Kontak</strong><span>{{ item['contact'] if logged_in else 'Login untuk melihat kontak' }}</span></p>
+        </div>
+
+        {% if claim_message %}<div class="flash-message flash-info">{{ claim_message }}</div>{% endif %}
+
+        {% if report_type == 'found' and item['status'] == 'Aktif' %}
+            {% if not logged_in %}
+                <a class="action-link warning-action" href="{{ url_for('auth.login', next=request.path) }}">Masuk untuk mengajukan klaim</a>
+            {% elif is_owner %}
+                <p class="locked-note">Kamu adalah pelapor barang ini dan tidak dapat mengajukan klaim sendiri.</p>
+            {% elif not item['verification_hint'] %}
+                <p class="locked-note warning-note">Pelapor belum melengkapi detail verifikasi untuk laporan ini.</p>
+            {% else %}
+                <form method="POST" class="claim-form">
+                    <h2>Ajukan Klaim Kepemilikan</h2>
+                    <p class="form-help">Jawab detail verifikasi yang hanya diketahui oleh pemilik asli barang.</p>
+                    <label for="verification_answer">Jawaban verifikasi</label>
+                    <textarea id="verification_answer" name="verification_answer" required placeholder="Masukkan ciri khusus barangmu"></textarea>
+                    <button type="submit" class="submit-btn">Kirim Klaim</button>
+                </form>
+            {% endif %}
+        {% elif report_type == 'found' and item['status'] == 'Dalam proses' %}
+            <p class="locked-note">Klaim sedang diproses oleh pelapor.</p>
+        {% elif report_type == 'found' and item['status'] == 'Selesai' %}
+            <p class="locked-note success-note">Barang sudah dikonfirmasi selesai.</p>
+        {% endif %}
+
+        <a href="{{ url_for('home_bp.home') }}" class="home-btn detail-back-link">Kembali ke Home</a>
+    </main>
+</body>
+</html>

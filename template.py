@@ -1,5 +1,5 @@
 import html
-from flask import url_for
+from flask import session, url_for
 
 WARNA_BIRU_TUA = "#172F65"
 WARNA_AKSEN_MERAH = "#B92535"
@@ -8,7 +8,7 @@ WARNA_KARTU = "#FFFFFF"
 WARNA_TEKS_UTAMA = "#1E293B"
 WARNA_TEKS_SEKUNDER = "#64748B"
 WARNA_BORDER = "#CBD5E1"
-FONT_UTAMA = 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'
+FONT_UTAMA = '"Poppins", Arial, sans-serif'
 
 # Data contoh barang ditemukan (disimpan di memori)
 DAFTAR_BARANG_FOUND = []
@@ -58,7 +58,10 @@ def buat_navbar() -> ElemenHTML:
 
     wadah_nav = ElemenHTML(
         "div",
-        [logo],
+        [logo, *(
+            [ElemenHTML("a", "Dashboard", href=url_for("submission.dashboard"), style="color:#FFFFFF;text-decoration:none;font-size:14px;font-weight:600;")]
+            if session.get("user") else []
+        )],
         style=(
             "width:100%;max-width:960px;margin:0 auto;padding:0 24px;"
             "display:flex;align-items:center;justify-content:space-between;gap:16px;"
@@ -118,6 +121,11 @@ def bangun_halaman(judul: str, isi_utama: list[ElemenHTML]) -> str:
                         name="viewport",
                         content="width=device-width, initial-scale=1.0",
                     ),
+                    ElemenHTML(
+                        "link",
+                        rel="stylesheet",
+                        href=url_for("static", filename="style.css"),
+                    ),
                     ElemenHTML("title", html.escape(judul)),
                 ],
             ),
@@ -160,7 +168,7 @@ def buat_kartu_barang(item: dict) -> ElemenHTML:
         f"display:block;margin-bottom:12px;{efek_blur}"
     )
 
-    is_menunggu = item["status"] == "Menunggu klaim"
+    is_menunggu = item["status"] == "Aktif"
     warna_badge_bg = "#FEF3C7" if is_menunggu else "#DCFCE7"
     warna_badge_teks = "#92400E" if is_menunggu else "#166534"
 

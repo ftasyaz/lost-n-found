@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from urllib.parse import urlparse
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -84,6 +85,10 @@ def login():
             "email": matched_user["email"],
         }
         flash(f"Selamat datang, {matched_user['name']}!", "success")
+        next_url = request.form.get("next", "").strip()
+        parsed_next = urlparse(next_url)
+        if next_url.startswith("/") and not next_url.startswith("//") and not parsed_next.netloc:
+            return redirect(next_url)
         return redirect(url_for("home_bp.home"))
 
     return render_template("login.html")

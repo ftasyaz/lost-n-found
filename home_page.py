@@ -1,6 +1,6 @@
 import html
 
-from flask import Blueprint, session, url_for
+from flask import Blueprint, request, session, url_for
 from submission import get_db
 from template import (
     DAFTAR_BARANG_FOUND,
@@ -19,83 +19,106 @@ from template import (
 home_bp = Blueprint("home_bp", __name__)
 
 
-def buat_kartu_statistik() -> ElemenHTML:
-    """Membuat kartu ringkasan jumlah barang ditemukan."""
-    menunggu_klaim_contoh = sum(
-        1 for item in DAFTAR_BARANG_FOUND if item["status"] == "Menunggu klaim"
-    )
+def ambil_semua_laporan(kata_kunci: str, tipe: str, status: str) -> list[dict]:
     conn = get_db()
-    total_found_laporan = conn.execute(
-        "SELECT COUNT(*) FROM found_items"
-    ).fetchone()[0]
-    menunggu_klaim_laporan = conn.execute(
-        "SELECT COUNT(*) FROM found_items WHERE status = ?",
-        ("Menunggu klaim",),
-    ).fetchone()[0]
+    found_items = [dict(item) | {"item_type": "found", "type_label": "DITEMUKAN"} for item in conn.execute("SELECT * FROM found_items ORDER BY id DESC").fetchall()]
+    lost_items = [dict(item) | {"item_type": "lost", "type_label": "HILANG"} for item in conn.execute("SELECT * FROM lost_items ORDER BY id DESC").fetchall()]
     conn.close()
-    total_found = len(DAFTAR_BARANG_FOUND) + total_found_laporan
-    menunggu_klaim = menunggu_klaim_contoh + menunggu_klaim_laporan
 
-    kotak_1 = ElemenHTML(
-        "div",
-        [
-            ElemenHTML(
-                "div",
-                str(total_found),
-                style=f"font-size:24px;font-weight:700;color:{WARNA_BIRU_TUA};",
-            ),
-            ElemenHTML(
-                "div",
-                "Total Found Items",
-                style=f"font-size:13px;color:{WARNA_TEKS_SEKUNDER};margin-top:4px;",
-            ),
-        ],
-        style=(
-            "flex:1;min-width:180px;background:#F8FAFC;border:1px solid #E2E8F0;"
-            "border-radius:8px;padding:16px;"
-        ),
-    )
-    kotak_2 = ElemenHTML(
-        "div",
-        [
-            ElemenHTML(
-                "div",
-                str(menunggu_klaim),
-                style=f"font-size:24px;font-weight:700;color:{WARNA_AKSEN_MERAH};",
-            ),
-            ElemenHTML(
-                "div",
-                "Menunggu Klaim",
-                style=f"font-size:13px;color:{WARNA_TEKS_SEKUNDER};margin-top:4px;",
-            ),
-        ],
-        style=(
-            "flex:1;min-width:180px;background:#F8FAFC;border:1px solid #E2E8F0;"
-            "border-radius:8px;padding:16px;"
-        ),
-    )
+    hasil = []
+    query = kata_kunci.lower()
+    for item in found_items + lost_items:
+        if tipe in {"lost", "found"} and item["item_type"] != tipe:
+            continue
+        if status and item.get("status") != status:
+            continue
+        teks = " ".join(
+            str(item.get(k, ""))
+            for k in ("item_name", "category", "location", "description", "contact", "status")
+        ).lower()
+        if query and query not in teks:
+            continue
+        hasil.append(item)
+    return hasil
 
-    return ElemenHTML(
-        "div",
-        [kotak_1, kotak_2],
-        style="display:flex;gap:14px;flex-wrap:wrap;",
+
+def buat_kartu_laporan(item: dict) -> ElemenHTML:
+    status = item.get("status", "Aktif")
+    status_bg = {
+        "Aktif": "#FEF3C7",
+        "Dalam proses": "#DBEAFE",
+        "Selesai": "#DCFCE7",
+        "Dibatalkan": "#FEE2E2",
+    }.get(status, "#E2E8F0")
+    status_text = {
+        "Aktif": "#92400E",
+        "Dalam proses": "#1D4ED8",
+        "Selesai": "#166534",
+        "Dibatalkan": "#991B1B",
+    }.get(status, "#475569")
+    tanggal_label = "Tanggal ditemukan" if item["item_type"] == "found" else "Tanggal hilang"
+    tanggal = item.get("date_found") or item.get("date_lost") or "-"
+    detail_url = (
+        url_for("found_bp.detail_laporan_barang", item_id=item["id"])
+        if item["item_type"] == "found"
+        else url_for("submission.detail_lost_report", item_id=item["id"])
     )
+    isi = []
+    if item.get("image"):
+        isi.append(ElemenHTML("img", src=url_for("static", filename=f"uploads/{item['image']}"), alt=item["item_name"], style="width:100%;height:175px;object-fit:cover;border-radius:8px;margin-bottom:12px;display:block;"))
+    isi.extend([
+        ElemenHTML("span", html.escape(item["type_label"]), style="display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#E9EFFB;color:#172F65;margin-right:6px;"),
+        ElemenHTML("span", html.escape(status), style=f"display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;background:{status_bg};color:{status_text};"),
+        ElemenHTML("h3", html.escape(item["item_name"]), style=f"margin:10px 0 8px 0;font-size:17px;font-weight:700;color:{WARNA_BIRU_TUA};"),
+        ElemenHTML("p", f"Kategori: {html.escape(item['category'])} | Lokasi: {html.escape(item['location'])}", style=f"margin:0 0 6px 0;font-size:14px;color:{WARNA_TEKS_UTAMA};"),
+        ElemenHTML("p", f"{tanggal_label}: {html.escape(tanggal)}", style=f"margin:0 0 6px 0;font-size:14px;color:{WARNA_TEKS_SEKUNDER};"),
+        ElemenHTML("p", html.escape(item["description"]), style=f"margin:0 0 8px 0;font-size:14px;color:{WARNA_TEKS_UTAMA};"),
+        ElemenHTML("small", "Lihat detail ->", style=f"color:{WARNA_AKSEN_MERAH};font-weight:600;font-size:13px;"),
+    ])
+    return ElemenHTML("a", isi, href=detail_url, style=f"display:block;text-decoration:none;background:{WARNA_KARTU};border:1px solid #E2E8F0;border-radius:10px;padding:16px;color:{WARNA_TEKS_UTAMA};")
 
 
 @home_bp.route("/")
 def home():
     pengguna = session.get("user")
-    tombol_logout = (
+    kata_kunci = request.args.get("q", "").strip()
+    tipe = request.args.get("type", "all").strip().lower()
+    status = request.args.get("status", "").strip()
+    if tipe not in {"all", "lost", "found"}:
+        tipe = "all"
+    if status not in {"", "Aktif", "Dalam proses", "Selesai", "Dibatalkan"}:
+        status = ""
+    laporan = ambil_semua_laporan(kata_kunci, tipe, status)
+    kartu_laporan = [buat_kartu_laporan(item) for item in laporan]
+    katalog = (
+        ElemenHTML("div", kartu_laporan, style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;")
+        if kartu_laporan
+        else ElemenHTML("p", "Belum ada laporan yang sesuai dengan pencarian atau filter.", style=f"color:{WARNA_TEKS_SEKUNDER};")
+    )
+
+    type_options = [
+        ElemenHTML("option", "Semua jenis", value="all", **({"selected": "selected"} if tipe == "all" else {})),
+        ElemenHTML("option", "Barang hilang", value="lost", **({"selected": "selected"} if tipe == "lost" else {})),
+        ElemenHTML("option", "Barang ditemukan", value="found", **({"selected": "selected"} if tipe == "found" else {})),
+    ]
+    status_values = ("Aktif", "Dalam proses", "Selesai", "Dibatalkan")
+    status_options = [ElemenHTML("option", "Semua status", value="", **({"selected": "selected"} if not status else {}))]
+    status_options.extend(
+        ElemenHTML("option", value, value=value, **({"selected": "selected"} if status == value else {}))
+        for value in status_values
+    )
+
+    form_pencarian = ElemenHTML(
+        "form",
         [
-            buat_tombol_navigasi(
-                "Logout",
-                url_for("auth.logout"),
-                "Keluar dari akun.",
-                warna_latar=WARNA_AKSEN_MERAH,
-            )
-        ]
-        if session.get("user")
-        else []
+            ElemenHTML("input", type="text", name="q", value=kata_kunci, placeholder="Cari nama, lokasi, kategori, atau deskripsi...", style=f"flex:2;min-width:220px;padding:11px 14px;border:1px solid {WARNA_BORDER};border-radius:8px;font-size:14px;"),
+            ElemenHTML("select", type_options, name="type", style=f"flex:1;min-width:160px;padding:11px 14px;border:1px solid {WARNA_BORDER};border-radius:8px;font-size:14px;"),
+            ElemenHTML("select", status_options, name="status", style=f"flex:1;min-width:160px;padding:11px 14px;border:1px solid {WARNA_BORDER};border-radius:8px;font-size:14px;"),
+            ElemenHTML("button", "Cari", type="submit", style=f"padding:11px 18px;background:{WARNA_AKSEN_MERAH};color:#FFFFFF;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;"),
+        ],
+        method="GET",
+        action=url_for("home_bp.home"),
+        style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;",
     )
 
     konten = [
@@ -125,37 +148,35 @@ def home():
                 ),
             ],
         ),
-        buat_kartu_statistik(),
+        ElemenHTML("div", [ElemenHTML("h2", "Cari Barang", style=f"margin:0 0 12px 0;font-size:22px;color:{WARNA_BIRU_TUA};"), form_pencarian], style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:16px;"),
+        ElemenHTML("div", [ElemenHTML("h2", "Semua Laporan", style=f"margin:0;font-size:22px;color:{WARNA_BIRU_TUA};"), ElemenHTML("p", f"Menampilkan {len(laporan)} laporan sesuai filter.", style=f"margin:5px 0 0 0;color:{WARNA_TEKS_SEKUNDER};font-size:14px;")]),
+        katalog,
         ElemenHTML(
             "div",
             [
                 buat_tombol_navigasi(
-                    "Found Items",
-                    url_for("found_bp.halaman_found"),
-                    "Lihat daftar barang ditemukan dan ajukan klaim kepemilikan.",
+                    "Laporkan Barang Hilang",
+                    url_for("submission.submission"),
+                    "Buat laporan barang yang hilang.",
                 ),
                 buat_tombol_navigasi(
-                    "Lost Items",
-                    url_for("submission.lost"),
-                    "Lihat barang hilang yang sudah dilaporkan.",
+                    "Laporkan Barang Ditemukan",
+                    url_for("submission.found_submission"),
+                    "Bantu mengembalikan barang yang kamu temukan.",
                 ),
-                buat_tombol_navigasi(
-                    "Search Items",
-                    url_for("search_bp.halaman_search"),
-                    "Cari barang berdasarkan nama, lokasi, kategori, atau deskripsi.",
-                ),
+                *([buat_tombol_navigasi("Login Akun", url_for("auth.login"), "Masuk ke akun Lost & Found.")] if not pengguna else []),
                 *(
                     [
                         buat_tombol_navigasi(
-                            "Login Akun",
-                            url_for("auth.login"),
-                            "Masuk ke akun Lost & Found.",
+                            "Dashboard Saya",
+                            url_for("submission.dashboard"),
+                            "Kelola laporan dan lihat notifikasi.",
                         )
                     ]
-                    if not pengguna
+                    if pengguna
                     else []
                 ),
-                *tombol_logout,
+                *([buat_tombol_navigasi("Logout", url_for("auth.logout"), "Keluar dari akun.", warna_latar=WARNA_AKSEN_MERAH)] if pengguna else []),
             ],
             style="display:flex;flex-direction:column;gap:12px;",
         ),

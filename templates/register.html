@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,7 +11,7 @@
   <nav class="navbar">
     <a href="/" class="brand">LOST<span>&amp;</span>FOUND</a>
     <div class="nav-links">
-      <a href="{{ url_for('auth.login') }}">Login</a>
+      <a href="{{ url_for('auth.login') }}">Masuk</a>
       <a href="{{ url_for('auth.register') }}" class="active">Register</a>
     </div>
   </nav>
@@ -54,7 +54,7 @@
       </form>
 
       <p class="auth-footer">
-        Already have an account? <a href="{{ url_for('auth.login') }}">Login here</a>
+        Sudah punya akun? <a href="{{ url_for('auth.login') }}">Masuk di sini</a>
       </p>
     </div>
   </main>

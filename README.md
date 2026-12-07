@@ -46,9 +46,8 @@ lost-n-found/
 ├── templates/           # Template halaman HTML
 ├── app.py               # Entry point aplikasi Flask
 ├── auth.py              # Proses autentikasi pengguna
-├── found_page.py        # Halaman barang temuan
-├── home_page.py         # Halaman utama
-├── search_page.py       # Halaman pencarian barang
+├── found_page.py        # Detail dan proses klaim barang temuan
+├── home_page.py         # Katalog utama, pencarian, dan filter laporan
 ├── submission.py        # Proses pengiriman laporan
 ├── run_submission.py    # Menjalankan fitur submission
 ├── template.py          # Modul template

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - LOST&amp;FOUND</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <h2>LOST<span>&amp;</span>FOUND</h2>
+        <div>
+            <a href="{{ url_for('home_bp.home') }}">Beranda</a>
+            <a href="{{ url_for('submission.dashboard') }}" class="active">Dashboard</a>
+            <a href="{{ url_for('auth.logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <main class="dashboard-container">
+        <section class="dashboard-header">
+            <p class="home-eyebrow">Pusat akun</p>
+            <h1>Dashboard Saya {% if unread_count %}<span class="notification-count">{{ unread_count }}</span>{% endif %}</h1>
+            <p class="home-greeting">Kelola laporan, klaim, dan perkembangan pengembalian barang.</p>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="dashboard-section">
+            <div class="section-heading"><h2>Notifikasi</h2></div>
+            {% for notification in notifications %}
+                <article class="notification-card {% if not notification['is_read'] %}notification-unread{% endif %}">
+                    <h3>{{ notification['title'] }}</h3>
+                    <p>{{ notification['message'] }}</p>
+                    {% if notification['report_type'] == 'found' and notification['report_id'] %}<a class="text-link" href="{{ url_for('found_bp.detail_laporan_barang', item_id=notification['report_id']) }}">Buka laporan terkait</a>{% elif notification['report_type'] == 'lost' and notification['report_id'] %}<a class="text-link" href="{{ url_for('submission.detail_lost_report', item_id=notification['report_id']) }}">Buka laporan terkait</a>{% endif %}
+                    <div class="notification-meta"><small>{{ notification['created_at'] }}</small>{% if not notification['is_read'] %}<form method="POST" action="{{ url_for('submission.mark_notification_read', notification_id=notification['id']) }}"><button class="link-btn" type="submit">Tandai sudah dibaca</button></form>{% endif %}</div>
+                </article>
+            {% else %}
+                <p class="empty-state">Belum ada notifikasi.</p>
+            {% endfor %}
+        </section>
+
+        <section class="dashboard-section">
+            <div class="section-heading"><h2>Klaim atas laporanmu</h2></div>
+            {% for claim in owner_claims %}
+                <article class="notification-card">
+                    <h3>{{ claim['item_name'] }} — {{ claim['status'] }}</h3>
+                    <p>Pengklaim: <strong>{{ claim['claimant_name'] }}</strong></p>
+                    <p>Jawaban verifikasi: {{ claim['verification_answer'] }}</p>
+                    {% if claim['status'] == 'Menunggu persetujuan' %}
+                        <div class="report-actions">
+                            <form method="POST" action="{{ url_for('submission.decide_claim', claim_id=claim['id']) }}"><input type="hidden" name="decision" value="accept"><button class="home-btn" type="submit">Terima klaim</button></form>
+                            <form method="POST" action="{{ url_for('submission.decide_claim', claim_id=claim['id']) }}"><input type="hidden" name="decision" value="reject"><button class="secondary-btn" type="submit">Tolak klaim</button></form>
+                        </div>
+                    {% elif claim['status'] == 'Disetujui' and not claim['owner_confirmed'] %}
+                        <form method="POST" action="{{ url_for('submission.owner_confirm_handover', claim_id=claim['id']) }}"><button class="home-btn" type="submit">Konfirmasi barang diserahkan</button></form>
+                    {% elif claim['status'] == 'Disetujui' %}
+                        <p class="empty-state">Menunggu konfirmasi penerimaan dari claimant.</p>
+                    {% endif %}
+                </article>
+            {% else %}<p class="empty-state">Belum ada klaim untuk laporanmu.</p>{% endfor %}
+        </section>
+
+        <section class="dashboard-section">
+            <div class="section-heading"><h2>Klaim saya</h2></div>
+            {% for claim in my_claims %}
+                <article class="notification-card">
+                    <h3>{{ claim['item_name'] }} — {{ claim['status'] }}</h3>
+                    {% if claim['status'] == 'Disetujui' and not claim['claimant_confirmed'] %}
+                        <p>Setelah barang benar-benar kamu terima, konfirmasi di sini.</p>
+                        <form method="POST" action="{{ url_for('submission.claimant_confirm_handover', claim_id=claim['id']) }}"><button class="home-btn" type="submit">Konfirmasi sudah diterima</button></form>
+                    {% elif claim['status'] == 'Disetujui' %}<p class="empty-state">Menunggu konfirmasi serah-terima dari pelapor.</p>{% endif %}
+                </article>
+            {% else %}<p class="empty-state">Belum ada klaim yang kamu ajukan.</p>{% endfor %}
+        </section>
+
+        <section class="dashboard-section">
+            <div class="section-heading"><h2>Riwayat status</h2></div>
+            {% for entry in history %}<p class="history-row"><strong>{{ entry['item_name'] }}</strong> menjadi <strong>{{ entry['status'] }}</strong> · {{ entry['created_at'] }}</p>{% else %}<p class="empty-state">Belum ada riwayat perubahan status.</p>{% endfor %}
+        </section>
+
+        {% macro report_card(item, report_type, date_label) %}
+            <article class="report-card">
+                {% if item['image'] %}
+                    <img src="{{ url_for('static', filename='uploads/' + item['image']) }}" alt="{{ item['item_name'] }}">
+                {% endif %}
+                <div class="report-card-content">
+                    {% if item['status'] is defined and item['status'] %}<span class="status-badge status-{{ item['status']|lower|replace(' ', '-') }}">{{ item['status'] }}</span>{% endif %}
+                    <h3>{{ item['item_name'] }}</h3>
+                    <p><strong>Kategori:</strong> {{ item['category'] }} | <strong>Lokasi:</strong> {{ item['location'] }}</p>
+                    <p><strong>{{ date_label }}:</strong> {{ item[date_label == 'Tanggal hilang' and 'date_lost' or 'date_found'] }}</p>
+                    <p>{{ item['description'] }}</p>
+                    {% if item['status'] == 'Aktif' %}<div class="report-actions">
+                        <a class="home-btn" href="{{ url_for('submission.edit_report', report_type=report_type, item_id=item['id']) }}">Edit</a>
+                        <form method="POST" action="{{ url_for('submission.delete_report', report_type=report_type, item_id=item['id']) }}" onsubmit="return confirm('Hapus laporan ini?');">
+                            <button class="danger-btn" type="submit">Hapus</button>
+                        </form>
+                    </div>{% else %}<p class="locked-note">Laporan terkunci karena statusnya {{ item['status'] }}.</p>{% endif %}
+                    {% if item['status'] == 'Aktif' %}
+                        <div class="report-actions">
+                            {% if report_type == 'lost' %}<form method="POST" action="{{ url_for('submission.update_report_status', report_type=report_type, item_id=item['id']) }}">
+                                <input type="hidden" name="status" value="Dalam proses">
+                                <button class="secondary-btn" type="submit">Tandai dalam proses</button>
+                            </form>{% endif %}
+                            <form method="POST" action="{{ url_for('submission.update_report_status', report_type=report_type, item_id=item['id']) }}">
+                                <input type="hidden" name="status" value="Dibatalkan">
+                                <button class="secondary-btn" type="submit">Batalkan laporan</button>
+                            </form>
+                        </div>
+                    {% elif item['status'] == 'Dalam proses' and report_type == 'lost' %}
+                        <div class="report-actions">
+                            <form method="POST" action="{{ url_for('submission.update_report_status', report_type=report_type, item_id=item['id']) }}" onsubmit="return confirm('Konfirmasi bahwa proses ini sudah selesai?');">
+                                <input type="hidden" name="status" value="Selesai">
+                                <button class="home-btn" type="submit">Konfirmasi selesai</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('submission.update_report_status', report_type=report_type, item_id=item['id']) }}">
+                                <input type="hidden" name="status" value="Dibatalkan">
+                                <button class="secondary-btn" type="submit">Batalkan laporan</button>
+                            </form>
+                        </div>
+                    {% elif item['status'] == 'Dalam proses' and report_type == 'found' %}<p class="empty-state">Kelola persetujuan dan serah-terima melalui bagian klaim di atas.</p>{% endif %}
+                </div>
+            </article>
+        {% endmacro %}
+
+        <section class="dashboard-section">
+            <div class="section-heading"><h2>Laporan Barang Hilang</h2><a class="text-link" href="{{ url_for('submission.submission') }}">+ Buat laporan</a></div>
+            {% for item in lost_items %}{{ report_card(item, 'lost', 'Tanggal hilang') }}{% else %}<p class="empty-state">Belum ada laporan barang hilang.</p>{% endfor %}
+        </section>
+        <section class="dashboard-section">
+            <div class="section-heading"><h2>Laporan Barang Temuan</h2><a class="text-link" href="{{ url_for('submission.found_submission') }}">+ Buat laporan</a></div>
+            {% for item in found_items %}{{ report_card(item, 'found', 'Tanggal ditemukan') }}{% else %}<p class="empty-state">Belum ada laporan barang temuan.</p>{% endfor %}
+        </section>
+    </main>
+</body>
+</html>

@@ -8,5 +8,15 @@
     "name": "req",
     "email": "muhammad.naufal619@ui.ac.id",
     "password_hash": "scrypt:32768:8:1$jzcMISW0CYUBJ6dU$c5c7ee329e32279f70f828d6ade1663c9d9b7837e2187489c92ab4d0e25da1a1b85d7b350f3083cb43f3e8111e60c2d9817d1224fff51c1c4ef8f0bc2bfd35ae"
+  },
+  {
+    "name": "Regina R",
+    "email": "ridailagina@gmail.com",
+    "password_hash": "scrypt:32768:8:1$nH1SqzY6oSdniiQU$3ea2a31f7788ebf703dda1d1908ee8fa33236aa5999f81aa19d6cebcfa7598af794263a1ec7ec0dcaee4e54c44cd4f0685d4fef8e22e9b5ec60f4c7669382c83"
+  },
+  {
+    "name": "Regina",
+    "email": "reiiireginaridaila@gmail.com",
+    "password_hash": "scrypt:32768:8:1$HNWwjAXumgqsBjCZ$2985c7b53b107743a73fca87f999e5bd285e121e9a688130fb7d31853e4340470a499a7bd98a185c58e24edf65ad5c79871d5f652f915313e8698981db44cb0f"
   }
 ]

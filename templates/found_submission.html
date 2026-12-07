@@ -1,29 +1,30 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Report Found Item - Lost &amp; Found</title>
+    <title>Laporkan Barang Ditemukan - LOST&amp;FOUND</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 <nav class="navbar">
     <h2>LOST<span>&amp;</span>FOUND</h2>
+    <div><a href="{{ url_for('home_bp.home') }}">Home</a><a href="{{ url_for('submission.dashboard') }}">Dashboard</a></div>
 </nav>
 
 <main class="form-container">
-    <h1>Report Found Item</h1>
-    <p class="subtitle">Help return a found item to its owner.</p>
+    <h1>Laporkan Barang Ditemukan</h1>
+    <p class="subtitle">Bantu mengembalikan barang kepada pemiliknya.</p>
 
     <form action="{{ url_for('submission.found_submission') }}" method="POST"
           enctype="multipart/form-data">
-        <label for="item_name">Item Name</label>
+    <label for="item_name">Nama Barang</label>
         <input id="item_name" type="text" name="item_name"
-               placeholder="Enter item name" required>
+               placeholder="Masukkan nama barang" required>
 
-        <label for="category">Category</label>
+    <label for="category">Kategori</label>
         <select id="category" name="category" required>
-            <option value="">Choose category</option>
+            <option value="">Pilih kategori</option>
             <option value="Electronics">Electronics</option>
             <option value="Accessories">Accessories</option>
             <option value="Documents">Documents</option>
@@ -31,26 +32,32 @@
             <option value="Others">Others</option>
         </select>
 
-        <label for="location">Location Found</label>
+    <label for="location">Lokasi Ditemukan</label>
         <input id="location" type="text" name="location"
-               placeholder="Enter where you found the item" required>
+               placeholder="Masukkan lokasi saat ditemukan" required>
 
-        <label for="date_found">Date Found</label>
+    <label for="date_found">Tanggal Ditemukan</label>
         <input id="date_found" type="date" name="date_found" required>
 
-        <label for="description">Description</label>
+    <label for="description">Deskripsi</label>
         <textarea id="description" name="description"
-                  placeholder="Describe the found item" required></textarea>
+                  placeholder="Jelaskan ciri-ciri barang" required></textarea>
 
-        <label for="contact">WhatsApp Number</label>
+    <label for="verification_hint">Detail Verifikasi Rahasia</label>
+    <textarea id="verification_hint" name="verification_hint"
+              placeholder="Contoh: ciri khusus yang hanya diketahui pemilik asli"
+              required></textarea>
+    <p style="color:#64748B;font-size:13px;margin-top:6px;">Detail ini tidak ditampilkan di halaman publik dan digunakan untuk memeriksa klaim.</p>
+
+    <label for="contact">Nomor WhatsApp</label>
         <input id="contact" type="text" name="contact"
                placeholder="628123456789" required>
 
-        <label for="image">Upload Item Image</label>
+    <label for="image">Foto Barang (opsional)</label>
         <input id="image" type="file" name="image"
                accept=".jpg,.jpeg,.png,.webp">
 
-        <button type="submit" class="submit-btn">Submit Report</button>
+    <button type="submit" class="submit-btn">Kirim Laporan</button>
     </form>
 
     <a href="{{ url_for('home_bp.home') }}"

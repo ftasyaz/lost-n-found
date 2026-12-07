@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Laporan - LOST&amp;FOUND</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <h2>LOST<span>&amp;</span>FOUND</h2>
+        <div><a href="{{ url_for('submission.dashboard') }}">Dashboard</a></div>
+    </nav>
+    <main class="form-container">
+        <h1>Edit {{ title }}</h1>
+        <p class="subtitle">Perbarui informasi laporanmu.</p>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}<div class="flash-message flash-{{ category }}">{{ message }}</div>{% endfor %}
+        {% endwith %}
+        <form method="POST" enctype="multipart/form-data">
+            <label>Nama Barang</label><input type="text" name="item_name" value="{{ item['item_name'] }}" required>
+            <label>Kategori</label>
+            <select name="category" required>
+                {% for category in ['Electronics', 'Accessories', 'Documents', 'Clothing', 'Others'] %}<option value="{{ category }}" {% if item['category'] == category %}selected{% endif %}>{{ category }}</option>{% endfor %}
+            </select>
+            <label>{{ 'Lokasi Terakhir Dilihat' if report_type == 'lost' else 'Lokasi Ditemukan' }}</label><input type="text" name="location" value="{{ item['location'] }}" required>
+            <label>{{ 'Tanggal Hilang' if report_type == 'lost' else 'Tanggal Ditemukan' }}</label><input type="date" name="{{ date_field }}" value="{{ item[date_field] }}" required>
+            <label>Deskripsi</label><textarea name="description" required>{{ item['description'] }}</textarea>
+            {% if report_type == 'found' %}<label>Detail Verifikasi Rahasia</label><textarea name="verification_hint" required>{{ item['verification_hint'] }}</textarea><p style="color:#64748B;font-size:13px;margin-top:6px;">Tidak ditampilkan di halaman publik.</p>{% endif %}
+            <label>Nomor WhatsApp</label><input type="text" name="contact" value="{{ item['contact'] }}" required>
+            <label>Ganti Foto (opsional)</label><input type="file" name="image" accept=".jpg,.jpeg,.png,.webp">
+            <button type="submit" class="submit-btn">Simpan Perubahan</button>
+        </form>
+    </main>
+</body>
+</html>

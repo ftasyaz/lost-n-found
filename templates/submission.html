@@ -1,10 +1,10 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Submission - Lost & Found</title>
+    <title>Laporkan Barang Hilang - LOST&amp;FOUND</title>
 
     <link rel="stylesheet"
     href="{{ url_for('static', filename='style.css') }}">
@@ -16,27 +16,28 @@
     <h2>LOST<span>&</span>FOUND</h2>
 
     <div>
-        <a href="/submission" class="active">Submission</a>
+        <a href="{{ url_for('home_bp.home') }}">Home</a>
+        <a href="{{ url_for('submission.dashboard') }}">Dashboard</a>
     </div>
 </nav>
 
 <div class="form-container">
 
-    <h1>Report Lost Item</h1>
+    <h1>Laporkan Barang Hilang</h1>
     <p class="subtitle">
-        Help us find your missing belongings.
+        Bantu kami menemukan barang milikmu yang hilang.
     </p>
 
     <form action="/submission" method="POST"
           enctype="multipart/form-data">
 
-        <label>Item Name</label>
+        <label>Nama Barang</label>
         <input type="text" name="item_name"
-        placeholder="Enter item name" required>
+        placeholder="Masukkan nama barang" required>
 
-        <label>Category</label>
+        <label>Kategori</label>
         <select name="category" required>
-            <option value="">Choose category</option>
+            <option value="">Pilih kategori</option>
             <option value="Electronics">Electronics</option>
             <option value="Accessories">Accessories</option>
             <option value="Documents">Documents</option>
@@ -44,28 +45,28 @@
             <option value="Others">Others</option>
         </select>
 
-        <label>Last Seen Location</label>
+        <label>Lokasi Terakhir Dilihat</label>
         <input type="text" name="location"
-        placeholder="Enter location" required>
+        placeholder="Masukkan lokasi terakhir" required>
 
-        <label>Date Lost</label>
+        <label>Tanggal Hilang</label>
         <input type="date" name="date_lost" required>
 
-        <label>Description</label>
+        <label>Deskripsi</label>
         <textarea name="description"
-        placeholder="Describe your lost item"
+        placeholder="Jelaskan ciri-ciri barang"
         required></textarea>
 
-        <label>WhatsApp Number</label>
+        <label>Nomor WhatsApp</label>
         <input type="text" name="contact"
         placeholder="628123456789" required>
 
-        <label>Upload Item Image</label>
+        <label>Foto Barang (opsional)</label>
         <input type="file" name="image"
         accept=".jpg,.jpeg,.png,.webp">
 
         <button type="submit" class="submit-btn">
-            Submit Report
+            Kirim Laporan
         </button>
 
     </form>
