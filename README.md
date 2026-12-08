@@ -17,7 +17,6 @@ Proyek ini dikembangkan sebagai bagian dari tugas akhir mata kuliah **Dasar-Dasa
 - Pelapor dapat menerima atau menolak klaim. Setelah klaim disetujui, pelapor dan pengklaim masing-masing mengonfirmasi serah-terima; laporan temuan menjadi selesai setelah keduanya mengonfirmasi.
 - Notifikasi dashboard untuk pembaruan klaim dan serah-terima.
 
-Status laporan yang digunakan adalah **Aktif**, **Dalam proses**, **Selesai**, dan **Dibatalkan**. Tidak semua perubahan status tersedia pada setiap tahap; klaim dan konfirmasi serah-terima mengatur alur status laporan temuan.
 
 ## Teknologi
 
@@ -30,7 +29,7 @@ Status laporan yang digunakan adalah **Aktif**, **Dalam proses**, **Selesai**, d
 | SQLite | Laporan, klaim, notifikasi, dan riwayat status |
 | JSON | Penyimpanan akun pengguna |
 
-Antarmuka menggunakan template HTML dan elemen HTML yang dirakit dari Python. Tidak ada berkas JavaScript aplikasi di direktori `static/` saat ini.
+Antarmuka menggunakan template HTML dan elemen HTML yang dirakit dari Python. 
 
 ## Struktur Proyek
 
@@ -101,14 +100,14 @@ Pastikan Python tersedia, lalu jalankan dari direktori proyek.
 
 ## Catatan Data Lokal
 
-Database SQLite dan `data/users.json` merupakan penyimpanan lokal proyek. Aplikasi menulis data akun ke `data/users.json` dan menyimpan data laporan di `lost_found.db`; folder unggahan juga harus dapat ditulisi. Untuk memulai dari data bersih, cadangkan dahulu data yang ingin disimpan sebelum mengganti atau menghapus berkas data lokal.
+Database SQLite dan `data/users.json` merupakan penyimpanan lokal proyek. Aplikasi menulis data akun ke `data/users.json` dan menyimpan data laporan di `lost_found.db`.
 
 ## Anggota Kelompok
 
-1. Fatania Hasya Zulkarnaen (@ftasyaz)
-2. Lulu Al Maknun (@lulualmknn)
-3. Muhammad Naufal Azzamy (@rafixx286)
-4. Regina Ridaila Andhika (@rgnandhika)
+1. Fatania Hasya Zulkarnaen (@ftasyaz) 2606859181
+2. Lulu Al Maknun (@lulualmknn) 2606748553
+3. Muhammad Naufal Azzamy (@rafixx286) 2606806686
+4. Regina Ridaila Andhika (@rgnandhika) 2606806862
 
 ## Informasi Proyek
 
